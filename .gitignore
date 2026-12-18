@@ -36,3 +36,13 @@
 /.vscode
 *.launch
 /node_modules
+
+# Local OpenCode config and personal skills (may contain MCP credentials);
+# only the project-specific reuse-headers skill is versioned
+/.opencode/*
+!/.opencode/skills/
+/.opencode/skills/*
+!/.opencode/skills/reuse-headers/
+!/.opencode/skills/reuse-headers/**
+/opencode.json
+/opencode.jsonc
