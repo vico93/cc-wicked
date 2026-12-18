@@ -62,7 +62,6 @@ gradleVersions = "0.61.0"
 ideaExt = "1.3"
 illuaminate = "0.1.0-83-g1131f68"
 lwjgl = "3.4.3"
-minotaur = "2.9.0"
 modDevGradle = "2.0.147"
 nullAway = "0.14.3"
 spotless = "8.10.4"
@@ -145,7 +144,6 @@ errorProne-testHelpers = { module = "com.google.errorprone:error_prone_test_help
 fabric-loom = { module = "net.fabricmc:fabric-loom", version.ref = "fabric-loom" }
 ideaExt = { module = "gradle.plugin.org.jetbrains.gradle.plugin.idea-ext:gradle-idea-ext", version.ref = "ideaExt" }
 kotlin-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-minotaur = { module = "com.modrinth.minotaur:Minotaur", version.ref = "minotaur" }
 nullAway = { module = "com.uber.nullaway:nullaway", version.ref = "nullAway" }
 modDevGradle = { module = "net.neoforged:moddev-gradle", version.ref = "modDevGradle" }
 spotless = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }

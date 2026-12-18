@@ -291,7 +291,3 @@ tasks.register("checkClient") {
     description = "Runs all client-only checks."
     dependsOn(runGametestClient, runGametestClientWithIris)
 }
-
-modPublishing {
-    output = tasks.jar
-}

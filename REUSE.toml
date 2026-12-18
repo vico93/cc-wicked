@@ -3,9 +3,9 @@
 # SPDX-License-Identifier: MPL-2.0
 
 version = 1
-SPDX-PackageName = "CC: Tweaked"
-SPDX-PackageSupplier = "Jonathan Coates <git@squiddev.cc>"
-SPDX-PackageDownloadLocation = "https://github.com/cc-tweaked/cc-tweaked"
+SPDX-PackageName = "CC: Wicked"
+SPDX-PackageSupplier = "Vinícius Pontin"
+SPDX-PackageDownloadLocation = "https://github.com/vico93/cc-wicked"
 
 [[annotations]]
 SPDX-FileCopyrightText = "The CC: Tweaked Developers"
@@ -20,9 +20,6 @@ path = [
     "projects/*/src/generated/**",
     "projects/web/src/htmlTransform/export/index.json",
     "projects/web/src/htmlTransform/export/items/minecraft/**",
-    # GitHub build scripts are CC0. While we could add a header to each file,
-    # it's unclear if it will break actions or issue templates in some way.
-    ".github/**",
     # Example mod is CC0.
     "projects/*/src/examples/**"
 ]

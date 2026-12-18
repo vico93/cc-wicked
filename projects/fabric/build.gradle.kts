@@ -301,11 +301,3 @@ tasks.register("checkClient") {
     description = "Runs all client-only checks."
     dependsOn(runGametestClient, runGametestClientWithSodium, runGametestClientWithIris)
 }
-
-modPublishing {
-    output = tasks.jar
-}
-
-modrinth {
-    required.project("fabric-api")
-}

@@ -66,7 +66,7 @@ abstract class AbstractEnsurePackageInfo : DefaultTask() {
 
     protected fun makePackageInfo(packageName: String): String {
         return """
-            // SPDX-FileCopyrightText: ${LocalDate.now().year} The CC: Tweaked Developers
+            // SPDX-FileCopyrightText: ${LocalDate.now().year} Vinícius Pontin
             //
             // SPDX-License-Identifier: MPL-2.0
 
