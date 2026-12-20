@@ -15,7 +15,7 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinBasePlugin
 plugins {
     `java-library`
     jacoco
-    id("cc-tweaked.base-convention")
+    id("cc-wicked.base-convention")
     id("net.ltgt.errorprone")
     // Required for cross-project dependencies in Fabric
     id("net.fabricmc.fabric-loom-companion")

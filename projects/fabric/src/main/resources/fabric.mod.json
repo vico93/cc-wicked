@@ -1,14 +1,14 @@
 {
     "schemaVersion": 1,
     "id": "computercraft",
-    "name": "CC: Tweaked",
+    "name": "CC: Wicked",
     "version": "${version}",
-    "description": "CC: Tweaked is a fork of ComputerCraft, adding programmable computers, turtles and more to Minecraft.",
+    "description": "CC: Wicked is an AI-assisted fork of CC: Tweaked, adding programmable computers, turtles and more to Minecraft, with QoL changes aligned with modern Minecraft.",
     "license": "ComputerCraft Public License (https://raw.githubusercontent.com/dan200/ComputerCraft/master/LICENSE)",
     "icon": "pack.png",
     "contact": {
-        "homepage": "https://tweaked.cc/",
-        "issues": "https://github.com/cc-tweaked/cc-tweaked/issues"
+        "homepage": "https://github.com/vico93/cc-wicked",
+        "issues": "https://github.com/vico93/cc-wicked/issues"
     },
     "authors": [
         "Daniel Ratcliffe",

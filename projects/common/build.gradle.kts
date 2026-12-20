@@ -12,10 +12,10 @@ import net.fabricmc.loom.configuration.accesswidener.AccessWidenerJarProcessor
 
 plugins {
     `java-test-fixtures`
-    id("cc-tweaked.vanilla")
-    id("cc-tweaked.illuaminate")
-    id("cc-tweaked.mod")
-    id("cc-tweaked.publishing")
+    id("cc-wicked.vanilla")
+    id("cc-wicked.illuaminate")
+    id("cc-wicked.mod")
+    id("cc-wicked.publishing")
 }
 
 loom {

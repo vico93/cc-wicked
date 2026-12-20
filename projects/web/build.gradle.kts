@@ -7,10 +7,10 @@ import cc.tweaked.gradle.ExternalProjectArtifacts
 import cc.tweaked.gradle.getAbsolutePath
 
 plugins {
-    id("cc-tweaked.java-convention")
-    id("cc-tweaked.node")
-    id("cc-tweaked.illuaminate")
-    id("cc-tweaked.teavm")
+    id("cc-wicked.java-convention")
+    id("cc-wicked.node")
+    id("cc-wicked.illuaminate")
+    id("cc-wicked.teavm")
 }
 
 val rootProjectDir = rootProject.isolated.projectDirectory

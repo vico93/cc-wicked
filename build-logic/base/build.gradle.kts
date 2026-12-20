@@ -20,13 +20,13 @@ dependencies {
 
 gradlePlugin {
     plugins {
-        register("cc-tweaked.illuaminate") {
-            id = "cc-tweaked.illuaminate"
+        register("cc-wicked.illuaminate") {
+            id = "cc-wicked.illuaminate"
             implementationClass = "cc.tweaked.gradle.IlluaminatePlugin"
         }
 
-        register("cc-tweaked.node") {
-            id = "cc-tweaked.node"
+        register("cc-wicked.node") {
+            id = "cc-wicked.node"
             implementationClass = "cc.tweaked.gradle.NodePlugin"
         }
     }

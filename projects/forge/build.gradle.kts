@@ -11,9 +11,9 @@ import net.neoforged.moddevgradle.dsl.ModModel
 import net.neoforged.moddevgradle.dsl.RunModel
 
 plugins {
-    id("cc-tweaked.forge")
-    id("cc-tweaked.mod")
-    id("cc-tweaked.published-mod")
+    id("cc-wicked.forge")
+    id("cc-wicked.mod")
+    id("cc-wicked.published-mod")
 }
 
 // This is needed for configuring source sets in our Forge runs.

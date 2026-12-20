@@ -9,8 +9,8 @@ import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
 
 plugins {
-    id("cc-tweaked.java-convention")
-    id("cc-tweaked.publishing")
+    id("cc-wicked.java-convention")
+    id("cc-wicked.publishing")
 }
 
 // Create a new "minecraftEmbeddedProject" configuration that the main embeddedProject extends from, which just contains

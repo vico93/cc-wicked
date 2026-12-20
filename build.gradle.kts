@@ -13,7 +13,7 @@ plugins {
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.ideaExt)
     alias(libs.plugins.versionCatalogUpdate)
-    id("cc-tweaked.base-convention")
+    id("cc-wicked.base-convention")
 }
 
 val isUnstable = extra["isUnstable"] == "true"
@@ -22,8 +22,8 @@ val mcVersion = project.extensions.getByType<VersionCatalogsExtension>().named("
 
 githubRelease {
     token(findProperty("githubApiKey") as String? ?: "")
-    owner = "cc-tweaked"
-    repo = "CC-Tweaked"
+    owner = "vico93"
+    repo = "cc-wicked"
     targetCommitish = cct.gitBranch
 
     val modVersion = project.version as String

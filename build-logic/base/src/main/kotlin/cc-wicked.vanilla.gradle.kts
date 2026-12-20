@@ -8,7 +8,7 @@ import cc.tweaked.gradle.CCTweakedExtension
 import cc.tweaked.gradle.MinecraftConfigurations
 
 plugins {
-    id("cc-tweaked.java-convention")
+    id("cc-wicked.java-convention")
     id("net.fabricmc.fabric-loom")
 }
 

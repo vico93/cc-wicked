@@ -6,8 +6,8 @@ import cc.tweaked.vanillaextract.configurations.Capabilities.clientClasses
 import cc.tweaked.vanillaextract.configurations.Capabilities.commonClasses
 
 plugins {
-    id("cc-tweaked.fabric")
-    id("cc-tweaked.publishing")
+    id("cc-wicked.fabric")
+    id("cc-wicked.publishing")
 }
 
 dependencies {

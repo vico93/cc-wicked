@@ -5,7 +5,7 @@
 modLoader="javafml"
 loaderVersion="[1,)"
 
-issueTrackerURL="https://github.com/cc-tweaked/CC-Tweaked/issues"
+issueTrackerURL="https://github.com/vico93/cc-wicked/issues"
 iconFile="pack.png"
 iconBlur=false
 bannerFile="banner.png"
@@ -16,14 +16,13 @@ licenseURL="https://raw.githubusercontent.com/dan200/ComputerCraft/master/LICENS
 [[mods]]
 modId="computercraft"
 version="${file.jarVersion}"
-displayName="CC: Tweaked"
-displayURL="https://tweaked.cc"
-updateJSONURL = "https://api.modrinth.com/updates/cc-tweaked/forge_updates.json"
+displayName="CC: Wicked"
+displayURL="https://github.com/vico93/cc-wicked"
 
 credits="Created by Daniel Ratcliffe (@DanTwoHundred)"
 authors="Daniel Ratcliffe, Aaron Mills, SquidDev"
 description='''
-CC: Tweaked is a fork of ComputerCraft, adding programmable computers, turtles and more to Minecraft.
+CC: Wicked is an AI-assisted fork of CC: Tweaked, adding programmable computers, turtles and more to Minecraft, with QoL changes aligned with modern Minecraft.
 '''
 
 [[dependencies.computercraft]]

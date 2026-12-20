@@ -12,8 +12,8 @@ dependencies {
 
 gradlePlugin {
     plugins {
-        register("cc-tweaked.teavm") {
-            id = "cc-tweaked.teavm"
+        register("cc-wicked.teavm") {
+            id = "cc-wicked.teavm"
             implementationClass = "cc.tweaked.gradle.TeaVMPlugin"
         }
     }

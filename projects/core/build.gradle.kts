@@ -9,8 +9,8 @@ plugins {
     `java-test-fixtures`
     kotlin("jvm")
 
-    id("cc-tweaked.java-convention")
-    id("cc-tweaked.publishing")
+    id("cc-wicked.java-convention")
+    id("cc-wicked.publishing")
 }
 
 dependencies {

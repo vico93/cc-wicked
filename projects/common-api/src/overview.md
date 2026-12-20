@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
 SPDX-License-Identifier: MPL-2.0
 -->
 
-This is the documentation for CC: Tweaked $modVersion for Minecraft $mcVersion. Documentation for other versions of
+This is the documentation for CC: Wicked $modVersion for Minecraft $mcVersion. Documentation for other versions of
 Minecraft are available on the CC: Tweaked website:
 
 - [Minecraft 1.20.1](/mc-1.20.x/javadoc/)
@@ -22,7 +22,7 @@ You probably want to start in the following places:
 - [Pocket upgrades][dan200.computercraft.api.pocket.IPocketUpgrade]
 
 # Using
-CC: Tweaked is hosted on my maven repo, and so is relatively simple to depend on. You may wish to add a soft (or hard)
+CC: Wicked is hosted on a local maven repo, and so is relatively simple to depend on. You may wish to add a soft (or hard)
 dependency in your `mods.toml` file, with the appropriate version bounds, to ensure that API functionality you depend on
 is present.
 
@@ -36,21 +36,21 @@ repositories {
 
 dependencies {
     // Vanilla (i.e. for multi-loader systems)
-    compileOnly("cc.tweaked:cc-tweaked-$mcVersion-common-api:$modVersion")
+    compileOnly("cc.tweaked:cc-wicked-$mcVersion-common-api:$modVersion")
 
     // NeoForge
-    compileOnly("cc.tweaked:cc-tweaked-$mcVersion-forge-api:$modVersion")
-    runtimeOnly("cc.tweaked:cc-tweaked-$mcVersion-forge:$modVersion")
+    compileOnly("cc.tweaked:cc-wicked-$mcVersion-forge-api:$modVersion")
+    runtimeOnly("cc.tweaked:cc-wicked-$mcVersion-forge:$modVersion")
 
     // Fabric
-    compileOnly("cc.tweaked:cc-tweaked-$mcVersion-fabric-api:$modVersion")
-    runtimeOnly("cc.tweaked:cc-tweaked-$mcVersion-fabric:$modVersion")
+    compileOnly("cc.tweaked:cc-wicked-$mcVersion-fabric-api:$modVersion")
+    runtimeOnly("cc.tweaked:cc-wicked-$mcVersion-fabric:$modVersion")
 }
 ```
 
 You should also be careful to only use classes within the `dan200.computercraft.api` package. Non-API classes are
 subject to change at any point. If you depend on functionality outside the API (or need to mixin to CC:T), please
-[start a discussion](https://github.com/cc-tweaked/CC-Tweaked/discussions/new/choose) to let me know!
+[start a discussion](https://github.com/vico93/cc-wicked/discussions/new/choose) to let me know!
 
 # Updating from Minecraft 1.21.1 to 26.3
 

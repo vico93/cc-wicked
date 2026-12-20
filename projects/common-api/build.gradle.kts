@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: MPL-2.0
 
 plugins {
-    id("cc-tweaked.java-convention")
-    id("cc-tweaked.publishing")
-    id("cc-tweaked.vanilla")
+    id("cc-wicked.java-convention")
+    id("cc-wicked.publishing")
+    id("cc-wicked.vanilla")
 }
 
 val mcVersion = project.extensions.getByType<VersionCatalogsExtension>().named("libs")

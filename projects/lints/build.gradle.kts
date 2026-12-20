@@ -4,7 +4,7 @@
 
 plugins {
     kotlin("jvm")
-    id("cc-tweaked.java-convention")
+    id("cc-wicked.java-convention")
 }
 
 repositories {

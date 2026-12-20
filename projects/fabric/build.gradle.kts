@@ -11,9 +11,9 @@ import net.ltgt.gradle.errorprone.errorprone
 import java.util.*
 
 plugins {
-    id("cc-tweaked.fabric")
-    id("cc-tweaked.mod")
-    id("cc-tweaked.published-mod")
+    id("cc-wicked.fabric")
+    id("cc-wicked.mod")
+    id("cc-wicked.published-mod")
 }
 
 fun addRemappedConfiguration(name: String) {

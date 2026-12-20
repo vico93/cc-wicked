@@ -28,14 +28,14 @@ repositories {
 
 dependencies {
   // Shared code in a multi-loader project
-  compileOnly("cc.tweaked:cc-tweaked-$mcVersion-common-api:$cctVersion")
+  compileOnly("cc.tweaked:cc-wicked-$mcVersion-common-api:$cctVersion")
 
   // NeoForge
-  compileOnly("cc.tweaked:cc-tweaked-$mcVersion-forge-api:$cctVersion")
-  runtimeOnly("cc.tweaked:cc-tweaked-$mcVersion-forge:$cctVersion")
+  compileOnly("cc.tweaked:cc-wicked-$mcVersion-forge-api:$cctVersion")
+  runtimeOnly("cc.tweaked:cc-wicked-$mcVersion-forge:$cctVersion")
 
   // Fabric
-  compileOnly("cc.tweaked:cc-tweaked-$mcVersion-fabric-api:$cctVersion")
-  runtimeOnly("cc.tweaked:cc-tweaked-$mcVersion-fabric:$cctVersion")
+  compileOnly("cc.tweaked:cc-wicked-$mcVersion-fabric-api:$cctVersion")
+  runtimeOnly("cc.tweaked:cc-wicked-$mcVersion-fabric:$cctVersion")
 }
 ```

@@ -12,7 +12,7 @@ import cc.tweaked.gradle.MinecraftConfigurations
 
 plugins {
     kotlin("jvm")
-    id("cc-tweaked.java-convention")
+    id("cc-wicked.java-convention")
 }
 
 val main = sourceSets["main"]

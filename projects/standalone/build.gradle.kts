@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 
 plugins {
-    id("cc-tweaked.java-convention")
+    id("cc-wicked.java-convention")
     application
 }
 

@@ -10,7 +10,7 @@ import cc.tweaked.gradle.MinecraftConfigurations
 plugins {
     `java-library`
     id("net.fabricmc.fabric-loom")
-    id("cc-tweaked.java-convention")
+    id("cc-wicked.java-convention")
 }
 
 loom {

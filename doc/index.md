@@ -8,18 +8,18 @@ SPDX-License-Identifier: MPL-2.0
     <picture>
         <source media="(prefers-color-scheme: dark)" srcset="logo-darkmode.png">
         <source media="(prefers-color-scheme: light)" srcset="logo.png">
-        <img alt="CC: Tweaked" src="logo.png">
+        <img alt="CC: Wicked" src="logo.png">
     </picture>
 </h1>
 
-CC: Tweaked is a mod for Minecraft which adds programmable computers, turtles and more to the game. A fork of the
+CC: Wicked is a mod for Minecraft which adds programmable computers, turtles and more to the game. A fork of the
 much-beloved [ComputerCraft], it continues its legacy with improved performance and stability, along with a wealth of
 new features.
 
-CC: Tweaked can be installed from [Modrinth]. It runs on [Minecraft Forge], [NeoForge], and [Fabric].
+CC: Wicked runs on [NeoForge] and [Fabric].
 
 ## Features
-Controlled using the [Lua programming language][lua], CC: Tweaked's computers provides all the tools you need to start
+Controlled using the [Lua programming language][lua], CC: Wicked's computers provides all the tools you need to start
 writing code and automating your Minecraft world.
 
 <img alt="A ComputerCraft terminal open and ready to be programmed." src="images/basic-terminal.png" class="big-image" />
@@ -30,7 +30,7 @@ or whatever else you program them to!
 
 <img alt="A turtle tunneling in Minecraft." src="images/turtle.png" class="big-image" />
 
-Not all problems can be solved with a pickaxe though, and so CC: Tweaked also provides a bunch of additional peripherals
+Not all problems can be solved with a pickaxe though, and so CC: Wicked also provides a bunch of additional peripherals
 for your computers. You can play a tune with speakers, display text or images on a monitor, connect all your
 computers together with modems, and much more.
 
@@ -51,23 +51,22 @@ Once you're a little more familiar with the mod, the sidebar and links below pro
 various APIs and peripherals provided by the mod.
 
 <h2 id="community">Community</h2>
-If you need help getting started with CC: Tweaked, want to show off your latest project, or just want to chat about
+If you need help getting started with CC: Wicked, want to show off your latest project, or just want to chat about
 ComputerCraft, do check out our [GitHub discussions page][GitHub discussions]! There's also a fairly populated,
 albeit quiet IRC channel on [EsperNet], if that's more your cup of tea. You can join `#computercraft` through your
 desktop client, or online using [KiwiIRC].
 
 ## Get Involved
-CC: Tweaked lives on [GitHub]. If you've got any ideas, feedback or bugs please do [create an issue][bug].
+CC: Wicked lives on [GitHub]. If you've got any ideas, feedback or bugs please do [create an issue][bug].
 
-[github]: https://github.com/cc-tweaked/CC-Tweaked/ "CC: Tweaked on GitHub"
-[bug]: https://github.com/cc-tweaked/CC-Tweaked/issues/new/choose
+[github]: https://github.com/vico93/cc-wicked/ "CC: Wicked on GitHub"
+[bug]: https://github.com/vico93/cc-wicked/issues/new/choose
 [computercraft]: https://github.com/dan200/ComputerCraft "ComputerCraft on GitHub"
-[modrinth]: https://modrinth.com/mod/gu7yAYhd "Download CC: Tweaked from Modrinth"
 [forge]: https://files.minecraftforge.net/ "Download Minecraft Forge."
 [Minecraft Forge]: https://files.minecraftforge.net/ "Download Minecraft Forge."
 [NeoForge]: https://neoforged.net/ "Download NeoForge."
 [Fabric]: https://fabricmc.net/use/installer/ "Download Fabric."
 [lua]: https://www.lua.org/ "Lua's main website"
-[GitHub Discussions]: https://github.com/cc-tweaked/CC-Tweaked/discussions
+[GitHub Discussions]: https://github.com/vico93/cc-wicked/discussions
 [EsperNet]: https://www.esper.net/
 [KiwiIRC]: https://kiwiirc.com/nextclient/#irc://irc.esper.net:+6697/#computercraft "#computercraft on EsperNet"

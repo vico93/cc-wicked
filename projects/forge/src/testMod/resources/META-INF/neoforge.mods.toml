@@ -15,9 +15,9 @@ license="ComputerCraft Public License (https://raw.githubusercontent.com/dan200/
 [[mods]]
 modId="cctest"
 version="1.0.0"
-displayName="CC: Tweaked test framework"
+displayName="CC: Wicked test framework"
 description='''
-A test framework for ensuring CC: Tweaked works correctly.
+A test framework for ensuring CC: Wicked works correctly.
 '''
 
 [[dependencies.cctest]]

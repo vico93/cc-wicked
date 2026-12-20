@@ -34,7 +34,7 @@ project.plugins.withType(IdeaExtPlugin::class.java) {
 val libs = project.extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 group = "cc.tweaked"
-base.archivesName.set("cc-tweaked-${libs.findVersion("minecraft").get()}-${project.name}")
+base.archivesName.set("cc-wicked-${libs.findVersion("minecraft").get()}-${project.name}")
 
 repositories {
     mavenCentral()

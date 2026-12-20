@@ -32,7 +32,7 @@ plugins {
 
 enableFeaturePreview("STABLE_CONFIGURATION_CACHE")
 
-rootProject.name = "cc-tweaked"
+rootProject.name = "cc-wicked"
 
 includeBuild("build-logic")
 
