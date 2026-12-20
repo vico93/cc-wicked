@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
@@ -68,7 +69,7 @@ public class DiskRecipe extends NormalCraftingRecipe {
                 Stream.concat(ingredients.stream(), Stream.of(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ColourUtils.getDyeTag(colour)))))
                     .map(Ingredient::display).toList(),
                 new SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(ModRegistry.Items.DISK.get(), DataComponentPatch.builder()
-                    .set(DataComponents.DYED_COLOR, new DyedItemColor(colour.getTextureDiffuseColor()))
+                    .set(DataComponents.DYED_COLOR, new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.pick(colour)))
                     .build())),
                 new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
             )

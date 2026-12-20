@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
 package dan200.computercraft.client;
 
 import com.mojang.blaze3d.Blaze3D;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dan200.computercraft.api.ComputerCraftAPI;
@@ -32,16 +32,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemTintSources;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.item.ItemModels;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.core.Registry;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.nio.file.Files;
@@ -61,13 +58,13 @@ public class ComputerCraftClient {
             );
         }
 
-        ClientRegistry.register();
+        ClientRegistry.registerBlockEntityRenderers((id, value) -> Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id, value));
         ClientRegistry.registerTurtleModels(FabricComputerCraftAPIClient::registerTurtleUpgradeModeller);
-        ClientRegistry.registerMenuScreens(MenuScreens::register);
-        ClientRegistry.registerItemModels(ItemModels.ID_MAPPER::put);
-        ClientRegistry.registerItemColours(ItemTintSources.ID_MAPPER::put);
-        ClientRegistry.registerSelectItemProperties(SelectItemModelProperties.ID_MAPPER::put);
-        ClientRegistry.registerConditionalItemProperties(ConditionalItemModelProperties.ID_MAPPER::put);
+        ClientRegistry.registerMenuScreens((id, value) -> Registry.register(BuiltInClientRegistries.MENU_SCREEN, id, value));
+        ClientRegistry.registerItemModels((id, value) -> Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, id, value));
+        ClientRegistry.registerItemColours((id, value) -> Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, value));
+        ClientRegistry.registerSelectItemProperties((id, value) -> Registry.register(BuiltInClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, id, value));
+        ClientRegistry.registerConditionalItemProperties((id, value) -> Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, id, value));
         ClientRegistry.registerLayerDefinitions((id, factory) -> ModelLayerRegistry.registerModelLayer(id, factory::get));
 
         PreparableModelLoadingPlugin.register(
@@ -106,13 +103,13 @@ public class ComputerCraftClient {
             return false;
         });
 
-        ClientRegistry.registerDebugScreenEntries(DebugScreenEntries::register);
+        ClientRegistry.registerDebugScreenEntries((id, value) -> Registry.register(BuiltInClientRegistries.DEBUG_SCREEN_ENTRY, id, value));
 
         // Register our open folder command
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
             dispatcher.register(LiteralArgumentBuilder.<FabricClientCommandSource>literal(ComputerCraft.CLIENT_OPEN_FOLDER)
                 .requires(x -> Minecraft.getInstance().getSingleplayerServer() != null)
-                .then(RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("path", StringArgumentType.string())
+                .then(RequiredArgumentBuilder.<FabricClientCommandSource, String>argument("path", StringArgument.string())
                     .executes(c -> {
                         var file = Path.of(c.getArgument("path", String.class));
                         if (Files.isDirectory(file)) Blaze3D.openPath(file);

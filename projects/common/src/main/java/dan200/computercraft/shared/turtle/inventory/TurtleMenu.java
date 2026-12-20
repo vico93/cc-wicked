@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -45,21 +46,12 @@ public final class TurtleMenu extends AbstractComputerMenu {
         // Turtle inventory
         for (var y = 0; y < 4; y++) {
             for (var x = 0; x < 4; x++) {
-                addSlot(new Slot(inventory, x + y * 4, TURTLE_START_X + 1 + x * 18, PLAYER_START_Y + 1 + y * 18));
+                addSlot(new Slot(inventory, x + y * 4, TURTLE_START_X + 1 + x * 18, PLAYER_START_Y + 1 + y * 18, Slot.Section.CONTAINER));
             }
         }
 
         // Player inventory
-        for (var y = 0; y < 3; y++) {
-            for (var x = 0; x < 9; x++) {
-                addSlot(new Slot(playerInventory, x + y * 9 + 9, PLAYER_START_X + x * 18, PLAYER_START_Y + 1 + y * 18));
-            }
-        }
-
-        // Player hotbar
-        for (var x = 0; x < 9; x++) {
-            addSlot(new Slot(playerInventory, x, PLAYER_START_X + x * 18, PLAYER_START_Y + 3 * 18 + 5));
-        }
+        addStandardInventorySlots(playerInventory, PLAYER_START_X, PLAYER_START_Y + 1);
 
         // Turtle upgrades
         var registries = playerInventory.player.level().registryAccess();

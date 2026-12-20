@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public class InvisibleSlot extends Slot {
     public InvisibleSlot(Container container, int slot) {
-        super(container, slot, 0, 0);
+        super(container, slot, 0, 0, Section.CONTAINER);
     }
 
     @Override

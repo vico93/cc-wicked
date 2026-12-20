@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -156,8 +157,9 @@ class Computer_Test {
         // Press a key on the client
         thenOnClient {
             val screen = minecraft.gui.screen() as AbstractComputerScreen<*>
-            screen.keyPressed(KeyEvent(InputConstants.KEYCODE_A, 0, 0))
-            screen.keyReleased(KeyEvent(InputConstants.KEYCODE_A, 0, 0))
+            val key = KeyEvent(InputConstants.KEY_A, InputConstants.KEYCODE_A, 0, false)
+            screen.keyPressed(key)
+            screen.keyReleased(key)
         }
         // And assert it is handled and sent back to the client
         thenIdle(2)

@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -170,6 +171,8 @@ class Pocket_Computer_Test {
     private fun GameTestHelper.createPocketComputer(name: String? = null, upgrade: UpgradeData<IPocketUpgrade>? = null): ItemStack {
         val label = (this as GameTestHelperAccessor).testInfo.getComputerLabel(name)
         val item = ItemStack(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
+        // ManagedComputers selects the Kotlin test machine by computer ID, independent of world allocation order.
+        item.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(1))
         item.set(DataComponents.CUSTOM_NAME, Component.literal(label))
         item.set(ModRegistry.DataComponents.BACK_POCKET_UPGRADE.get(), upgrade)
         return item

@@ -1,11 +1,14 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
 package dan200.computercraft.gametest.core;
 
 import dan200.computercraft.export.Exporter;
+import dan200.computercraft.gametest.api.ClientTestEnvironment;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -37,6 +40,7 @@ public class TestMod {
 
         var tests = TestHooks.loadTests();
         modBus.addListener((RegisterEvent event) -> {
+            event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE, Identifier.fromNamespaceAndPath(TestHooks.MOD_ID, "client"), () -> ClientTestEnvironment.CODEC);
             for (var test : tests) event.register(Registries.TEST_FUNCTION, test.getId(), test::getFunction);
         });
         modBus.addListener((RegisterGameTestsEvent event) -> {

@@ -11,7 +11,7 @@ Fork of CC:Tweaked (made with AI, so that's why it's wicked :P) with QoL changes
 
 CC: Wicked is an independent fork. It is not affiliated with or endorsed by the CC: Tweaked or
 ComputerCraft teams. It runs on Fabric and NeoForge. The port to Minecraft 26.4.x is a work in
-progress. The current build targets Minecraft 26.3.
+progress. The current build targets Minecraft 26.4.1.
 
 [The CC: Tweaked documentation](https://tweaked.cc/) describes the upstream mod.
 

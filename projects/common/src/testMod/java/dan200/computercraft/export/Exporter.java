@@ -10,13 +10,13 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.gametest.core.TestHooks;
 import dan200.computercraft.shared.util.PrettyJsonWriter;
 import net.minecraft.client.Minecraft;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -42,7 +42,7 @@ public class Exporter {
     public static <S> void register(CommandDispatcher<S> dispatcher) {
         dispatcher.register(
             LiteralArgumentBuilder.<S>literal("ccexport")
-                .then(RequiredArgumentBuilder.<S, String>argument("path", StringArgumentType.string())
+                .then(RequiredArgumentBuilder.<S, String>argument("path", StringArgument.string())
                     .executes(c -> {
                         run(c.getArgument("path", String.class));
                         return 0;

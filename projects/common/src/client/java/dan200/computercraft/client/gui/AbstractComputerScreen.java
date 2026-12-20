@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -124,22 +125,10 @@ public abstract class AbstractComputerScreen<T extends AbstractComputerMenu> ext
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        // Reimplement ContainerEventHandler.mouseReleased, as it's not called in vanilla (it is in Forge, but that
-        // shouldn't matter).
-        setDragging(false);
-        var child = getChildAt(event.x(), event.y());
-        if (child.isPresent() && child.get().mouseReleased(event)) return true;
-
-        return super.mouseReleased(event);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        // Reimplement ContainerEventHandler.mouseScrolled, as AbstractContainerScreen overrides it.
-        var child = getChildAt(mouseX, mouseY);
-        if (child.isPresent() && child.get().mouseScrolled(mouseX, mouseY, scrollX, scrollY)) return true;
-
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        // Slot groups are widgets too. Let the container finish placing the carried stack and reset quick crafting
+        // before forwarding any extra buttons: vanilla only forwards left-button releases to the focused widget.
+        return super.mouseReleased(event)
+            || (!event.isLeftMouse() && getFocused() instanceof TerminalWidget widget && widget.mouseReleased(event));
     }
 
     @Override
@@ -153,8 +142,8 @@ public abstract class AbstractComputerScreen<T extends AbstractComputerMenu> ext
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        return (getFocused() != null && getFocused().mouseDragged(event, deltaX, deltaY))
-            || super.mouseDragged(event, deltaX, deltaY);
+        return super.mouseDragged(event, deltaX, deltaY)
+            || (!event.isLeftMouse() && getFocused() instanceof TerminalWidget widget && widget.mouseDragged(event, deltaX, deltaY));
     }
 
     @Override
@@ -164,7 +153,7 @@ public abstract class AbstractComputerScreen<T extends AbstractComputerMenu> ext
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // Skip rendering labels.
     }
 

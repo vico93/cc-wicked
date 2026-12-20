@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
 package dan200.computercraft.gametest
 
 import com.mojang.authlib.GameProfile
+import com.mojang.blaze3d.platform.InputConstants
 import dan200.computercraft.api.ComputerCraftAPI
 import dan200.computercraft.api.ComputerCraftTags
 import dan200.computercraft.api.detail.ComponentDetailProvider
@@ -31,6 +33,8 @@ import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity
 import dan200.computercraft.shared.turtle.core.TurtleAccessInternal
 import dan200.computercraft.shared.turtle.core.TurtleBrain
 import dan200.computercraft.shared.turtle.core.TurtleCraftCommand
+import dan200.computercraft.shared.turtle.inventory.TurtleMenu
+import dan200.computercraft.shared.turtle.inventory.UpgradeSlot
 import dan200.computercraft.shared.turtle.items.TurtleItem
 import dan200.computercraft.shared.util.DataComponentUtil
 import dan200.computercraft.shared.util.WaterloggableHelpers
@@ -38,6 +42,9 @@ import dan200.computercraft.test.core.assertArrayEquals
 import dan200.computercraft.test.core.computer.LuaTaskContext
 import dan200.computercraft.test.core.computer.getApi
 import dan200.computercraft.test.shared.ItemStackMatcher.isStack
+import net.minecraft.client.gui.components.inventory.SlotGroup
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.core.BlockPos
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentPatch
@@ -48,12 +55,14 @@ import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.item.PrimedTnt
+import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.BeehiveBlock
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.ComposterBlock
@@ -938,6 +947,75 @@ class Turtle_Test {
         }
     }
 
+    @GameTest(template = Structures.DEFAULT)
+    fun Equip_tool_in_menu(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 1, 2)
+        helper.setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
+        val turtle = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+        val player = helper.makeMockPlayer(GameType.SURVIVAL)
+        val menu = turtle.createMenu(1, player.inventory, player) as TurtleMenu
+        val pickaxe = ItemStack(Items.DIAMOND_PICKAXE)
+        val upgrade = TurtleUpgrades.instance().get(helper.level.registryAccess(), pickaxe)
+        assertEquals(Identifier.withDefaultNamespace("diamond_pickaxe"), upgrade?.upgradeHolder?.key()?.identifier())
+
+        val left = menu.slots.filterIsInstance<UpgradeSlot>().first()
+        assertTrue(left.mayPlace(pickaxe))
+        assertFalse(left.mayPlace(ItemStack(Items.DIRT)))
+        player.inventory.setItem(9, pickaxe)
+        menu.clicked(16, 0, ContainerInput.PICKUP, player)
+        assertTrue(menu.carried.`is`(Items.DIAMOND_PICKAXE))
+        menu.clicked(left.index, 0, ContainerInput.PICKUP, player)
+        assertTrue(menu.carried.isEmpty)
+        assertEquals(upgrade?.upgrade, turtle.access.getUpgrade(TurtleSide.LEFT)?.upgrade)
+        menu.clicked(left.index, 0, ContainerInput.PICKUP, player)
+        menu.clicked(0, 0, ContainerInput.PICKUP, player)
+        assertTrue(menu.carried.isEmpty)
+        assertNull(turtle.access.getUpgrade(TurtleSide.LEFT))
+        assertTrue(turtle.getItem(0).`is`(Items.DIAMOND_PICKAXE))
+    }
+
+    @GameTest(template = "turtle_test.equip_tool", tag = TestTags.CLIENT)
+    fun Equip_tool_with_mouse(helper: GameTestHelper) = helper.sequence {
+        val pos = BlockPos(2, 1, 2)
+        thenExecute {
+            helper.positionAt(BlockPos(2, 1, 1))
+            val player = helper.level.randomPlayer!!
+            player.inventory.clearContent()
+            helper.useBlock(pos, player)
+        }
+        thenIdle(2)
+        thenOnClient {
+            val menu = getOpenMenu(ModRegistry.Menus.TURTLE.get())
+            val left = menu.slots.filterIsInstance<UpgradeSlot>().first()
+            assertTrue(left.mayPlace(menu.getSlot(0).item), "Client recognizes the diamond pickaxe")
+            clickTurtleSlot(0)
+            assertTrue(menu.carried.`is`(Items.DIAMOND_PICKAXE))
+            clickTurtleSlot(left.index)
+            assertTrue(menu.carried.isEmpty, "Releasing on the left upgrade slot should place the pickaxe")
+            assertTrue(left.item.`is`(Items.DIAMOND_PICKAXE))
+        }
+        thenWaitUntil {
+            val turtle = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+            helper.assertTrue(turtle.access.getUpgrade(TurtleSide.LEFT) != null, "Server did not equip the pickaxe")
+        }
+        thenOnClient {
+            val menu = getOpenMenu(ModRegistry.Menus.TURTLE.get())
+            clickTurtleSlot(menu.slots.filterIsInstance<UpgradeSlot>().first().index)
+            clickTurtleSlot(16)
+            assertTrue(menu.carried.isEmpty && menu.getSlot(16).item.`is`(Items.DIAMOND_PICKAXE), "Place in player inventory")
+            clickTurtleSlot(16)
+            clickTurtleSlot(0)
+            assertTrue(menu.carried.isEmpty && menu.getSlot(0).item.`is`(Items.DIAMOND_PICKAXE), "Place in turtle inventory")
+        }
+        thenWaitUntil {
+            val turtle = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+            val menu = helper.level.randomPlayer!!.containerMenu as TurtleMenu
+            helper.assertTrue(turtle.access.getUpgrade(TurtleSide.LEFT) == null, "Server did not remove the upgrade")
+            helper.assertTrue(menu.carried.isEmpty && menu.getSlot(16).item.isEmpty, "Server cursor or player slot still occupied")
+            helper.assertTrue(turtle.getItem(0).`is`(Items.DIAMOND_PICKAXE), "Server did not receive the pickaxe back")
+        }
+    }
+
     /**
      * `turtle.equipLeft` equips a tool.
      */
@@ -1188,6 +1266,19 @@ class Turtle_Test {
         private val SPEAKER = id(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "speaker"))
         private val MODEM = id(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "wireless_modem_normal"))
     }
+}
+
+private fun ClientTestHelper.clickTurtleSlot(index: Int) {
+    val screen = minecraft.gui.screen()!!
+    val widget = screen.children().filterIsInstance<SlotGroup>().flatMap { it.children() }.single { it.slot().index == index }
+    val x = widget.x + widget.width / 2.0
+    val y = widget.y + widget.height / 2.0
+    // The container screen uses MouseHandler's live position to find the hovered slot.
+    val window = minecraft.window
+    minecraft.mouseHandler.onMove(window.handle(), x * window.screenWidth / window.guiScaledWidth, y * window.screenHeight / window.guiScaledHeight, 0.0, 0.0)
+    val event = MouseButtonEvent(x, y, MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0))
+    screen.mouseClicked(event, false)
+    screen.mouseReleased(event)
 }
 
 private val LuaTaskContext.turtle get() = getApi<TurtleAPI>()

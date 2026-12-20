@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2020 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -8,19 +9,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
 /**
  * A base class for items which have map-like rendering when held in the hand.
  *
- * @see dan200.computercraft.client.ClientHooks#onRenderHeldItem(PoseStack, SubmitNodeCollector, int, InteractionHand, float, float, float, ItemStack)
+ * @see dan200.computercraft.client.ClientHooks#onRenderHeldItem
  */
 public abstract class ItemMapLikeRenderer {
     /**
@@ -30,7 +28,7 @@ public abstract class ItemMapLikeRenderer {
      * @param collector The buffer to render to
      * @param stack     The stack to render
      * @param light     The packed lightmap coordinates.
-     * @see FirstPersonHandsAndItemsRenderer#renderItem(LivingEntity, ItemStack, ItemDisplayContext, PoseStack, SubmitNodeCollector, int)
+     * @see FirstPersonHandsAndItemsRenderer#submitArmWithItem
      */
     protected abstract void renderItem(PoseStack transform, SubmitNodeCollector collector, ItemStack stack, int light);
 
@@ -46,7 +44,7 @@ public abstract class ItemMapLikeRenderer {
             renderItemFirstPersonCenter(renderer, player, transform, collector, lightTexture, pitch, equipProgress, swingProgress, stack);
         } else {
             renderItemFirstPersonSide(
-                renderer, player, transform, collector, lightTexture,
+                renderer, player, transform, collector, lightTexture, hand,
                 hand == InteractionHand.MAIN_HAND ? avatar.mainArm : avatar.mainArm.getOpposite(),
                 equipProgress, swingProgress, stack
             );
@@ -62,15 +60,16 @@ public abstract class ItemMapLikeRenderer {
      * @param transform     The matrix transformation stack
      * @param collector     The buffer to render to
      * @param combinedLight The current light level
+     * @param hand          The hand holding the item
      * @param side          The side to render on
      * @param equipProgress The equip progress of this item
      * @param swingProgress The swing progress of this item
      * @param stack         The stack to render
-     * @see FirstPersonHandsAndItemsRenderer#renderOneHandedMap(PoseStack, SubmitNodeCollector, int, float, HumanoidArm, float, ItemStack, PlayerRenderState, FirstPersonHandsAndItemsRenderState)
+     * @see FirstPersonHandsAndItemsRenderer#submitOneHandedMap
      */
     private void renderItemFirstPersonSide(
         FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState player, PoseStack transform, SubmitNodeCollector collector, int combinedLight,
-        HumanoidArm side, float equipProgress, float swingProgress, ItemStack stack
+        InteractionHand hand, HumanoidArm side, float equipProgress, float swingProgress, ItemStack stack
     ) {
         var offset = side == HumanoidArm.RIGHT ? 1f : -1f;
         transform.translate(offset * 0.125f, -0.125f, 0f);
@@ -79,7 +78,7 @@ public abstract class ItemMapLikeRenderer {
         if (player.avatarRenderState != null && !player.avatarRenderState.isInvisible) {
             transform.pushPose();
             transform.rotateDegrees(Axis.ZP, offset * 10f);
-            renderer.renderPlayerArm(transform, collector, combinedLight, equipProgress, swingProgress, side, player);
+            renderer.submitPlayerArm(transform, collector, combinedLight, equipProgress, swingProgress, hand, side, player);
             transform.popPose();
         }
 
@@ -113,7 +112,7 @@ public abstract class ItemMapLikeRenderer {
      * @param equipProgress The equip progress of this item
      * @param swingProgress The swing progress of this item
      * @param stack         The stack to render
-     * @see FirstPersonHandsAndItemsRenderer#renderTwoHandedMap(PoseStack, SubmitNodeCollector, int, float, float, float, PlayerRenderState, FirstPersonHandsAndItemsRenderState)
+     * @see FirstPersonHandsAndItemsRenderer#submitTwoHandedMap
      */
     private void renderItemFirstPersonCenter(
         FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState player, PoseStack transform, SubmitNodeCollector collector, int combinedLight,
@@ -132,8 +131,8 @@ public abstract class ItemMapLikeRenderer {
         if (player.avatarRenderState != null && !player.avatarRenderState.isInvisible) {
             transform.pushPose();
             transform.rotateDegrees(Axis.YP, 90.0F);
-            renderer.renderMapHand(transform, collector, combinedLight, HumanoidArm.RIGHT, player);
-            renderer.renderMapHand(transform, collector, combinedLight, HumanoidArm.LEFT, player);
+            renderer.submitMapHand(transform, collector, combinedLight, HumanoidArm.RIGHT, player);
+            renderer.submitMapHand(transform, collector, combinedLight, HumanoidArm.LEFT, player);
             transform.popPose();
         }
 

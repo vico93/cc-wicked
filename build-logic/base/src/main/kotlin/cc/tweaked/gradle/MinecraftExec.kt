@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -88,6 +89,8 @@ abstract class ClientJavaExec : JavaExec() {
         copyFrom(task)
 
         // Eagerly evaluate the behaviour of RunGameTask.exec
+        // Gradle's copyTo copies argument providers but misses ModDev's JVM argument file.
+        jvmArgs(task.jvmArguments.get())
         environment.putAll(task.environmentProperty.get())
         classpath(task.classpathProvider)
         workingDir = task.gameDirectory.get().asFile
@@ -98,7 +101,13 @@ abstract class ClientJavaExec : JavaExec() {
     /**
      * Copy configuration from a task with the given name.
      */
-    fun copyFrom(path: String) = copyFrom(project.tasks.getByName(path, JavaExec::class))
+    fun copyFrom(path: String) {
+        copyFrom(project.tasks.getByName(path, JavaExec::class))
+
+        // Loom writes its classpath file in AbstractRunTask.exec, which this JavaExec never calls.
+        // The full classpath is already copied, including any additional test mods.
+        jvmArguments.set(jvmArguments.get().filterNot { it.startsWith("@") && it.endsWith(path) })
+    }
 
     /**
      * Copy configuration from an existing [JavaExec] task.

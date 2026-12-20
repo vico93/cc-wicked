@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -6,7 +7,6 @@ package dan200.computercraft.shared.platform;
 
 import com.google.auto.service.AutoService;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.media.IMedia;
@@ -16,7 +16,6 @@ import dan200.computercraft.api.network.wired.WiredElementLookup;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.peripheral.PeripheralLookup;
 import dan200.computercraft.impl.Peripherals;
-import dan200.computercraft.mixin.ArgumentTypeInfosAccessor;
 import dan200.computercraft.shared.ComputerCraft;
 import dan200.computercraft.shared.command.UserLevel;
 import dan200.computercraft.shared.config.ConfigFile;
@@ -38,7 +37,6 @@ import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.base.SingleStackStorage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -109,12 +107,6 @@ public class PlatformHelperImpl implements PlatformHelper {
     @Override
     public PermissionRegistry createPermissionRegistry() {
         return new PermissionRegistryImpl();
-    }
-
-    @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>> I registerArgumentTypeInfo(Class<A> klass, I info) {
-        ArgumentTypeInfosAccessor.classMap().put(klass, info);
-        return info;
     }
 
     @Override
@@ -331,8 +323,7 @@ public class PlatformHelperImpl implements PlatformHelper {
 
     private static final class PermissionRegistryImpl extends PermissionRegistry {
         @Override
-        public Predicate<CommandSourceStack> registerCommand(String command, UserLevel fallback) {
-            checkNotFrozen();
+        protected Predicate<CommandSourceStack> createCommandPredicate(String command, UserLevel fallback) {
             var node = PermissionNode.of(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "command." + command));
             return source -> {
                 var result = source.checkPermission(node);

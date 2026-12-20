@@ -15,9 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Minecraft.class)
 abstract class MinecraftMixin {
-    @Inject(method = "updateLevelInEngines", at = @At("HEAD"))
+    @Inject(method = "updateLevelInEngines(Lnet/minecraft/client/multiplayer/ClientLevel;Z)V", at = @At("HEAD"))
     @SuppressWarnings("unused")
-    private void updateLevelInEngines(ClientLevel screen, CallbackInfo ci) {
+    private void updateLevelInEngines(ClientLevel level, boolean stopSound, CallbackInfo ci) {
         ClientHooks.onWorldUnload();
     }
 

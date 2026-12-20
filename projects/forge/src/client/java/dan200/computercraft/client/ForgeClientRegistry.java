@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -13,6 +14,7 @@ import dan200.computercraft.client.platform.ModelKey;
 import dan200.computercraft.client.render.ExtendedItemFrameRenderState;
 import dan200.computercraft.shared.network.NetworkMessages;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.renderer.entity.ItemFrameRenderer;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
@@ -25,11 +27,11 @@ import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -78,28 +80,14 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void registerItemModels(RegisterItemModelsEvent event) {
-        ClientRegistry.registerItemModels(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerItemColours(RegisterColorHandlersEvent.ItemTintSources event) {
-        ClientRegistry.registerItemColours(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerSelectItemProperties(RegisterSelectItemModelPropertyEvent event) {
-        ClientRegistry.registerSelectItemProperties(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerConditionalItemProperties(RegisterConditionalItemModelPropertyEvent event) {
-        ClientRegistry.registerConditionalItemProperties(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
-        ClientRegistry.registerMenuScreens(event::register);
+    public static void registerClientObjects(RegisterEvent event) {
+        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> ClientRegistry.registerBlockEntityRenderers(helper::register));
+        event.register(ClientRegistries.MENU_SCREEN, helper -> ClientRegistry.registerMenuScreens(helper::register));
+        event.register(ClientRegistries.ITEM_MODEL_TYPE, helper -> ClientRegistry.registerItemModels(helper::register));
+        event.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, helper -> ClientRegistry.registerItemColours(helper::register));
+        event.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, helper -> ClientRegistry.registerSelectItemProperties(helper::register));
+        event.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, helper -> ClientRegistry.registerConditionalItemProperties(helper::register));
+        event.register(ClientRegistries.DEBUG_SCREEN_ENTRY, helper -> ClientRegistry.registerDebugScreenEntries(helper::register));
     }
 
     @SubscribeEvent
@@ -123,11 +111,6 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void registerDebugScreenEntries(RegisterDebugEntriesEvent event) {
-        ClientRegistry.registerDebugScreenEntries(event::register);
-    }
-
-    @SubscribeEvent
     public static void registerFeatureRenderers(RegisterFeatureRenderersEvent event) {
         ClientRegistry.registerFeatureRenderers(new ClientRegistry.RegisterFeatureRenderer() {
             @Override
@@ -135,11 +118,6 @@ public final class ForgeClientRegistry {
                 event.register(type, renderer.get());
             }
         });
-    }
-
-    @SubscribeEvent
-    public static void setupClient(FMLClientSetupEvent event) {
-        ClientRegistry.register();
     }
 
     private record ModelWrapper<U, T>(

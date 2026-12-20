@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -15,8 +16,8 @@ import dan200.computercraft.shared.computer.core.ServerComputer;
 import dan200.computercraft.shared.computer.core.ServerContext;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,7 +29,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static dan200.computercraft.shared.command.CommandUtils.suggestOnServer;
 import static dan200.computercraft.shared.command.Exceptions.*;
 import static dan200.computercraft.shared.command.arguments.ArgumentParserUtils.consume;
 import static dan200.computercraft.shared.command.text.ChatHelpers.makeComputerDumpCommand;
@@ -43,8 +43,6 @@ public record ComputerSelector(
     MinMaxBounds.@Nullable Doubles range
 ) {
     private static final ComputerSelector all = new ComputerSelector("@c[]", null, OptionalInt.empty(), null, null, null, null);
-
-    private static final UuidArgument uuidArgument = UuidArgument.uuid();
 
     /**
      * A {@link ComputerSelector} which matches all computers.
@@ -245,7 +243,7 @@ public record ComputerSelector(
     }
 
     private static CompletableFuture<Suggestions> suggestOptions(StringReader reader) {
-        return SharedSuggestionProvider.suggest(options().values(), suggestions(reader), Option::name, Option::tooltip);
+        return SuggestionContext.suggest(options().values(), suggestions(reader), Option::name, Option::tooltip);
     }
 
     private static SuggestionsBuilder suggestions(StringReader reader) {
@@ -276,7 +274,7 @@ public record ComputerSelector(
         var optionList = new Option[]{
             new Option(
                 "instance",
-                (reader, builder) -> builder.instanceUuid = uuidArgument.parse(reader),
+                (reader, builder) -> builder.instanceUuid = UuidArgument.INSTANCE.parse(reader),
                 suggestComputers(c -> c.getInstanceUUID().toString())
             ),
             new Option(
@@ -292,7 +290,7 @@ public record ComputerSelector(
             new Option(
                 "family",
                 (reader, builder) -> builder.family = parseFamily(reader),
-                (source, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(ComputerFamily.values()).map(x -> x.name().toLowerCase(Locale.ROOT)), builder)
+                (source, builder) -> SuggestionContext.suggest(Arrays.stream(ComputerFamily.values()).map(x -> x.name().toLowerCase(Locale.ROOT)), builder)
             ),
             new Option(
                 "distance",
@@ -354,15 +352,19 @@ public record ComputerSelector(
     }
 
     private static SuggestionProvider suggestComputers(Function<ServerComputer, @Nullable String> renderer) {
-        return (anyContext, builder) -> suggestOnServer(anyContext, context -> {
+        return (context, builder) -> {
+            if (!(context.getSource() instanceof SuggestionContext source)) return Suggestions.empty();
+            var server = source.server();
+            if (server == null) return source.customSuggestion(context);
+
             var remaining = builder.getRemaining();
-            for (var computer : ServerContext.get(context.getSource().getServer()).registry().getComputers()) {
+            for (var computer : ServerContext.get(server).registry().getComputers()) {
                 var converted = renderer.apply(computer);
                 if (converted != null && converted.startsWith(remaining)) {
                     builder.suggest(converted);
                 }
             }
             return builder.buildFuture();
-        });
+        };
     }
 }

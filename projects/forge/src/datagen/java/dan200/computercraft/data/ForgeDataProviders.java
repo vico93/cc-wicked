@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2020 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
 package dan200.computercraft.data;
 
 import com.mojang.serialization.Codec;
-import dan200.computercraft.api.ComputerCraftAPI;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -17,6 +17,7 @@ import net.minecraft.data.tags.BlockItemTagAppender;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.references.BlockItemId;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -37,7 +38,10 @@ public class ForgeDataProviders {
     public static void gather(GatherDataEvent.Client event) {
         var generator = event.getGenerator();
         var pack = generator.getVanillaPack(true);
-        DataProviders.add(new GeneratorSinkImpl(generator, pack, event.getWorldLookupProvider(), event.getReloadableLookupProvider()));
+        // NeoForge exposes a combined lookup, but the world patcher cannot clone reloadable registries.
+        var world = event.registries().thenApply(registries -> HolderLookup.Provider.create(registries.listRegistries()
+            .filter(lookup -> RegistryDataLoader.RELOADABLE_REGISTRIES.stream().noneMatch(data -> data.key() == lookup.key()))));
+        DataProviders.add(new GeneratorSinkImpl(generator, pack, world, event.registries()));
     }
 
     private record GeneratorSinkImpl(
@@ -53,7 +57,7 @@ public class ForgeDataProviders {
 
         @Override
         public <T> void addFromCodec(String name, PackOutput.Target target, String directory, Codec<T> codec, Consumer<BiConsumer<Identifier, T>> output) {
-            add(out -> new JsonCodecProvider<T>(out, target, directory, codec, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            add(out -> new JsonCodecProvider<T>(out, target, directory, codec, worldRegistries()) {
                 @Override
                 protected void gather() {
                     output.accept(this::unconditional);
@@ -63,7 +67,7 @@ public class ForgeDataProviders {
 
         @Override
         public TagsProvider<Block> blockTags(Consumer<TagProvider.TagConsumer<Block>> tags) {
-            return add(out -> new BlockTagsProvider(out, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            return add(out -> new BlockTagsProvider(out, worldRegistries()) {
                 @Override
                 protected void addTags(HolderLookup.Provider registries) {
                     tags.accept(tag -> new BlockItemTagAppender<>(tag(tag)) {
@@ -78,7 +82,7 @@ public class ForgeDataProviders {
 
         @Override
         public TagsProvider<Item> itemTags(Consumer<TagProvider.TagConsumer<Item>> tags) {
-            return add(out -> new ItemTagsProvider(out, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            return add(out -> new ItemTagsProvider(out, worldRegistries()) {
                 @Override
                 protected void addTags(HolderLookup.Provider registries) {
                     tags.accept(tag -> new BlockItemTagAppender<>(tag(tag)) {
@@ -93,7 +97,7 @@ public class ForgeDataProviders {
 
         @Override
         public void addModels(Consumer<BlockModelGenerators> blocks, Consumer<ItemModelGenerators> items) {
-            add(out -> new ModelProvider(out, ComputerCraftAPI.MOD_ID) {
+            add(out -> new ModelProvider(out) {
                 @Override
                 protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
                     blocks.accept(blockModels);

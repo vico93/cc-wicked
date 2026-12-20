@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2017 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
 package dan200.computercraft.shared.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -27,6 +27,8 @@ import dan200.computercraft.shared.network.container.ComputerContainerData;
 import dan200.computercraft.shared.platform.PlatformHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Relative;
@@ -57,6 +59,7 @@ public final class CommandComputerCraft {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(choice("computercraft")
+            .requires(ModRegistry.Permissions.PERMISSION_ROOT)
             .then(literal("dump")
                 .requires(ModRegistry.Permissions.PERMISSION_DUMP)
                 .executes(c -> dump(c.getSource()))
@@ -83,9 +86,9 @@ public final class CommandComputerCraft {
                 .requires(ModRegistry.Permissions.PERMISSION_QUEUE)
                 .arg(
                     RequiredArgumentBuilder.<CommandSourceStack, ComputerSelector>argument("computer", ComputerArgumentType.get())
-                        .suggests((context, builder) -> Suggestions.empty())
+                        .suggests(SuggestionProviders.serverOnly((server, context, builder) -> Suggestions.empty()))
                 )
-                .argManyValue("args", StringArgumentType.string(), List.of())
+                .argManyValue("args", StringArgument.string(), List.of())
                 .executes((c, a) -> queue(ComputerArgumentType.getMany(c, "computer"), a)))
 
             .then(command("view")

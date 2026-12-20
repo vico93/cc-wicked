@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -13,11 +14,15 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.progress.LevelLoadListener;
 import net.minecraft.server.notifications.NotificationManager;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.net.Proxy;
 import java.util.Optional;
@@ -28,9 +33,9 @@ abstract class GameTestServerMixin extends MinecraftServer {
     GameTestServerMixin(
         Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository,
         WorldStem worldStem, Optional<GameRules> gameRules, Proxy proxy, DataFixer fixerUpper, Services services,
-        LevelLoadListener progressListenerFactory, boolean propagatesCrashes, NotificationManager notificationManager
+        LevelLoadListener progressListenerFactory, boolean propagatesCrashes, NotificationManager notificationManager, long minRekeyTimeMs
     ) {
-        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes, notificationManager);
+        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes, notificationManager, minRekeyTimeMs);
     }
 
     /**
@@ -49,6 +54,19 @@ abstract class GameTestServerMixin extends MinecraftServer {
             if (!haveTestsStarted() || TestHooks.areComputersIdle(this)) break;
             LockSupport.parkNanos(100_000);
         }
+    }
+
+    // GameTestServer normally has no owner. Let the command test supply one for the duration of its assertions.
+    @Inject(method = "isSingleplayerOwner", at = @At("HEAD"), cancellable = true)
+    private void computercraft$testOwner(NameAndId player, CallbackInfoReturnable<Boolean> result) {
+        var owner = getSingleplayerProfile();
+        if (owner != null && owner.id().equals(player.id())) result.setReturnValue(true);
+    }
+
+    // Fabric's game-test harness forces dedicated mode. Simulate an integrated server only for the owner fixture.
+    @Inject(method = "isDedicatedServer", at = @At("HEAD"), cancellable = true, order = 900)
+    private void computercraft$testIntegratedServer(CallbackInfoReturnable<Boolean> result) {
+        if (getSingleplayerProfile() != null) result.setReturnValue(false);
     }
 
     @Shadow

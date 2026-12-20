@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -122,7 +123,7 @@ neoForge {
             gameDirectory = file("run/testClient")
             configureForGameTest()
 
-            systemProperty("cctest.tags", "client,common")
+            systemProperty("cctest.defaultTags", "client,common")
         }
 
         register("gametest") {
@@ -191,6 +192,12 @@ dependencies {
 
     compileOnly(libs.bundles.externalMods.forge.compile)
     clientRuntimeOnly(libs.bundles.externalMods.forge.runtime)
+    // Earlier JEI and MezzConfig builds require exactly Minecraft 26.4.
+    constraints {
+        add("clientRuntimeOnly", "mezz.jei:jei-26.4-neoforge:32.5.0.15")
+        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config-26.4-neoforge:0.7.5")
+        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config_gui-26.4-neoforge:mc26.4-0.6.7")
+    }
     compileOnly(libs.create.forge) { isTransitive = false }
 
     // Depend on our other projects.

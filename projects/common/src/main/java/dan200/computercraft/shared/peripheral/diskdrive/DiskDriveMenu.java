@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -21,17 +22,8 @@ public class DiskDriveMenu extends AbstractContainerMenu {
 
         this.inventory = inventory;
 
-        addSlot(new Slot(this.inventory, 0, 8 + 4 * 18, 35));
-
-        for (var y = 0; y < 3; y++) {
-            for (var x = 0; x < 9; x++) {
-                addSlot(new Slot(player, x + y * 9 + 9, 8 + x * 18, 84 + y * 18));
-            }
-        }
-
-        for (var x = 0; x < 9; x++) {
-            addSlot(new Slot(player, x, 8 + x * 18, 142));
-        }
+        addSlot(new Slot(this.inventory, 0, 8 + 4 * 18, 35, Slot.Section.CONTAINER));
+        addStandardInventorySlots(player, 8, 84);
     }
 
     public DiskDriveMenu(int id, Inventory player) {

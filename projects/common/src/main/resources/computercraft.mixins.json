@@ -7,8 +7,11 @@
         "defaultRequire": 1
     },
     "mixins": [
+        "CommandBoxAccessor",
         "DataFixersMixin",
         "ItemStackComponentizationFixMixin",
+        "ParseContextMixin",
+        "PermissionProviderCheckMixin",
         "V1460Mixin",
         "V3818_3Mixin"
     ]

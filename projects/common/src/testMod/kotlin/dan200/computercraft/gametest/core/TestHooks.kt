@@ -110,6 +110,7 @@ object TestHooks {
     fun areComputersIdle(server: MinecraftServer) = ComputerThreadReflection.isFullyIdle(ServerContext.get(server))
 
     private val testClasses = listOf(
+        Command_Test::class.java,
         Component_Test::class.java,
         Computer_Test::class.java,
         CraftOs_Test::class.java,

@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2019 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -12,20 +13,28 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import dan200.computercraft.shared.computer.core.ServerComputer;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-public final class ComputerArgumentType implements ArgumentType<ComputerSelector> {
+public final class ComputerArgumentType implements SerializableArgument.ContextFree<ComputerSelector> {
     private static final ComputerArgumentType INSTANCE = new ComputerArgumentType();
+    public static final Type<ComputerArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     private static final List<String> EXAMPLES = List.of(
         "0", "123", "@c[instance_id=123]"
     );
 
-    public static ComputerArgumentType get() {
-        return INSTANCE;
+    public static ArgumentType<ComputerSelector> get() {
+        return INSTANCE.toBrigadier();
+    }
+
+    @Override
+    public Type<ComputerArgumentType> type() {
+        return TYPE;
     }
 
     private ComputerArgumentType() {
@@ -60,7 +69,7 @@ public final class ComputerArgumentType implements ArgumentType<ComputerSelector
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
         return ComputerSelector.suggest(context, builder);
     }
 

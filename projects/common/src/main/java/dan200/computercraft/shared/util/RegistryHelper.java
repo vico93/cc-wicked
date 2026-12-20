@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -6,6 +7,7 @@ package dan200.computercraft.shared.util;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -91,7 +93,11 @@ public final class RegistryHelper {
         return StreamCodec.of(
             (_, _) -> {
             },
-            x -> x.registryAccess().lookupOrThrow(registryKey)
+            buf -> {
+                var getter = buf.registries().lookupOrThrow(registryKey);
+                if (getter instanceof HolderLookup<T> lookup) return lookup;
+                throw new DecoderException("Registry " + registryKey + " does not support listing elements");
+            }
         );
     }
 }

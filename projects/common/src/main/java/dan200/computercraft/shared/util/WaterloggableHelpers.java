@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2019 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -32,7 +33,7 @@ public final class WaterloggableHelpers {
      * @return This waterlogged block's current fluid
      */
     public static FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : Fluids.EMPTY.defaultFluidState();
     }
 
     /**
@@ -50,6 +51,6 @@ public final class WaterloggableHelpers {
     }
 
     public static boolean getFluidStateForPlacement(BlockPlaceContext context) {
-        return context.getLevel().getFluidState(context.getClickedPos()).getType() == Fluids.WATER;
+        return context.getClickedFluidState().isSourceOfType(Fluids.WATER);
     }
 }

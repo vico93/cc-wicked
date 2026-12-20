@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -12,22 +13,50 @@ import dan200.computercraft.impl.PocketUpgrades
 import dan200.computercraft.impl.TurtleUpgrades
 import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.shared.integration.UpgradeRecipeGenerator
+import dan200.computercraft.shared.pocket.recipes.PocketComputerUpgradeRecipe
 import dan200.computercraft.shared.recipe.CustomShapedRecipe
 import dan200.computercraft.shared.recipe.CustomShapelessRecipe
+import dan200.computercraft.shared.turtle.recipes.TurtleUpgradeRecipe
+import io.netty.buffer.Unpooled
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponents
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.util.context.ContextMap
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ResolvableProfile
+import net.minecraft.world.item.crafting.CraftingInput
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import java.util.*
 
 class Recipe_Test {
+    @GameTest(template = Structures.DEFAULT)
+    fun Upgrade_recipes_use_network_registries(context: GameTestHelper) = context.immediate {
+        val registries = context.level.registryAccess()
+        val buffer = RegistryFriendlyByteBuf(Unpooled.buffer(), registries)
+        try {
+            val turtle = TurtleUpgradeRecipe(registries.lookupOrThrow(ITurtleUpgrade.REGISTRY))
+            val pocket = PocketComputerUpgradeRecipe(registries.lookupOrThrow(IPocketUpgrade.REGISTRY))
+            TurtleUpgradeRecipe.STREAM_CODEC.encode(buffer, turtle)
+            PocketComputerUpgradeRecipe.STREAM_CODEC.encode(buffer, pocket)
+
+            val speaker = ItemStack(ModRegistry.Items.SPEAKER.get())
+            val row = CraftingInput.of(2, 1, listOf(speaker, ItemStack(ModRegistry.Items.TURTLE_NORMAL.get())))
+            val column = CraftingInput.of(1, 2, listOf(speaker, ItemStack(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get())))
+            val upgradedTurtle = TurtleUpgradeRecipe.STREAM_CODEC.decode(buffer).assemble(row)
+            val upgradedPocket = PocketComputerUpgradeRecipe.STREAM_CODEC.decode(buffer).assemble(column)
+            assertNotNull(upgradedTurtle.get(ModRegistry.DataComponents.RIGHT_TURTLE_UPGRADE.get()))
+            assertNotNull(upgradedPocket.get(ModRegistry.DataComponents.TOP_POCKET_UPGRADE.get()))
+        } finally {
+            buffer.release()
+        }
+    }
+
     /**
      * Test that crafting results contain NBT data.
      *

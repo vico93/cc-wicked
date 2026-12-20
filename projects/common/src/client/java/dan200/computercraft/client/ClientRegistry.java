@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -26,6 +27,7 @@ import dan200.computercraft.client.turtle.TurtleShulkerModel;
 import dan200.computercraft.client.turtle.TurtleUpgradeModelManager;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.computer.inventory.AbstractComputerMenu;
+import dan200.computercraft.shared.platform.RegistryEntry;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
@@ -35,7 +37,7 @@ import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
@@ -51,6 +53,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.Map;
 import java.util.Objects;
@@ -86,30 +90,34 @@ public final class ClientRegistry {
         return Objects.requireNonNull(getModel(MissingCuboidModel.LOCATION).get(manager));
     }
 
-    /**
-     * Register any client-side objects which don't have to be done on the main thread.
-     */
-    public static void register() {
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.MONITOR_NORMAL.get(), MonitorBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.MONITOR_ADVANCED.get(), MonitorBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.TURTLE_NORMAL.get(), TurtleBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.TURTLE_ADVANCED.get(), TurtleBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.LECTERN.get(), CustomLecternRenderer::new);
+    public static void registerBlockEntityRenderers(BiConsumer<Identifier, BlockEntityRendererProvider<?, ?>> register) {
+        registerRenderer(register, ModRegistry.BlockEntities.MONITOR_NORMAL, MonitorBlockEntityRenderer::new);
+        registerRenderer(register, ModRegistry.BlockEntities.MONITOR_ADVANCED, MonitorBlockEntityRenderer::new);
+        registerRenderer(register, ModRegistry.BlockEntities.TURTLE_NORMAL, TurtleBlockEntityRenderer::new);
+        registerRenderer(register, ModRegistry.BlockEntities.TURTLE_ADVANCED, TurtleBlockEntityRenderer::new);
+        registerRenderer(register, ModRegistry.BlockEntities.LECTERN, CustomLecternRenderer::new);
     }
 
-    public static void registerMenuScreens(RegisterMenuScreen register) {
-        register.<AbstractComputerMenu, ComputerScreen<AbstractComputerMenu>>register(ModRegistry.Menus.COMPUTER.get(), ComputerScreen::new);
-        register.<AbstractComputerMenu, NoTermComputerScreen<AbstractComputerMenu>>register(ModRegistry.Menus.POCKET_COMPUTER_NO_TERM.get(), NoTermComputerScreen::new);
-        register.register(ModRegistry.Menus.POCKET_COMPUTER_LECTERN.get(), PocketComputerLecternScreen::new);
-        register.register(ModRegistry.Menus.TURTLE.get(), TurtleScreen::new);
-
-        register.register(ModRegistry.Menus.PRINTER.get(), PrinterScreen::new);
-        register.register(ModRegistry.Menus.DISK_DRIVE.get(), DiskDriveScreen::new);
-        register.register(ModRegistry.Menus.PRINTOUT.get(), PrintoutScreen::new);
+    private static <T extends BlockEntity, S extends BlockEntityRenderState> void registerRenderer(
+        BiConsumer<Identifier, BlockEntityRendererProvider<?, ?>> register, RegistryEntry<BlockEntityType<T>> type, BlockEntityRendererProvider<T, S> provider
+    ) {
+        register.accept(type.id(), provider);
     }
 
-    public interface RegisterMenuScreen {
-        <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> factory);
+    public static void registerMenuScreens(BiConsumer<Identifier, MenuScreens.ScreenConstructor<?, ?>> register) {
+        ClientRegistry.<AbstractComputerMenu, ComputerScreen<AbstractComputerMenu>>registerScreen(register, ModRegistry.Menus.COMPUTER, ComputerScreen::new);
+        ClientRegistry.<AbstractComputerMenu, NoTermComputerScreen<AbstractComputerMenu>>registerScreen(register, ModRegistry.Menus.POCKET_COMPUTER_NO_TERM, NoTermComputerScreen::new);
+        registerScreen(register, ModRegistry.Menus.POCKET_COMPUTER_LECTERN, PocketComputerLecternScreen::new);
+        registerScreen(register, ModRegistry.Menus.TURTLE, TurtleScreen::new);
+        registerScreen(register, ModRegistry.Menus.PRINTER, PrinterScreen::new);
+        registerScreen(register, ModRegistry.Menus.DISK_DRIVE, DiskDriveScreen::new);
+        registerScreen(register, ModRegistry.Menus.PRINTOUT, PrintoutScreen::new);
+    }
+
+    private static <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void registerScreen(
+        BiConsumer<Identifier, MenuScreens.ScreenConstructor<?, ?>> register, RegistryEntry<? extends MenuType<? extends M>> type, MenuScreens.ScreenConstructor<M, U> factory
+    ) {
+        register.accept(type.id(), factory);
     }
 
     public static void registerTurtleModels(RegisterTurtleUpgradeModel register) {

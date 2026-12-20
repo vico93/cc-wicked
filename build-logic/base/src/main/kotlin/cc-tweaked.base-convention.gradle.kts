@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -39,7 +40,15 @@ repositories {
     mavenCentral()
 
     exclusiveContent {
-        forRepositories(maven("https://maven.squiddev.cc/mirror"))
+        forRepositories(
+            maven("https://maven.squiddev.cc/mirror"),
+            // Fall back to the upstream repositories while the mirror catches up with 26.4.x builds.
+            maven("https://api.modrinth.com/maven"),
+            maven("https://maven.blamejared.com"),
+            maven("https://maven.caffeinemc.net/releases"),
+            maven("https://maven.terraformersmc.com/releases"),
+            maven("https://maven.shedaniel.me"),
+        )
         filter {
             includeGroup("cc.tweaked")
             // Things we mirror

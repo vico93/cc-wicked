@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -47,11 +48,13 @@ public final class BlockOutlineRenderer {
 
         var highContrast = Minecraft.getInstance().options.highContrastBlockOutline().get();
         if (highContrast) {
-            bufferSource.submitCustomGeometry(transform, RenderTypes.secondaryBlockOutline(), (p, b) -> renderer.render(p, b, 0xff000000, 7f));
+            bufferSource.submitCustomGeometry(transform, RenderTypes.lines(), (p, b) -> renderer.render(p, b, 0xff000000, 7f));
         }
 
         var colour = highContrast ? CommonColors.HIGH_CONTRAST_DIAMOND : ARGB.color(0x66, CommonColors.BLACK);
-        bufferSource.submitCustomGeometry(transform, RenderTypes.lines(), (p, b) -> renderer.render(p, b, colour, Minecraft.getInstance().getWindow().getAppropriateLineWidth()));
+        var lines = highContrast ? RenderTypes.linesDepthBias() : Minecraft.getInstance().gameRenderer.useImprovedTransparency()
+            ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+        bufferSource.submitCustomGeometry(transform, lines, (p, b) -> renderer.render(p, b, colour, Minecraft.getInstance().getWindow().getAppropriateLineWidth()));
 
         transform.popPose();
     }

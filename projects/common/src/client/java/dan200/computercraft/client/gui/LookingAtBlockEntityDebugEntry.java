@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -10,6 +11,8 @@ import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.peripheral.monitor.MonitorBlockEntity;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import net.minecraft.client.gui.components.debug.DebugEntryLookingAt;
+import net.minecraft.client.gui.components.debug.DebugGroup;
+import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -29,6 +32,7 @@ import java.util.function.BiConsumer;
  */
 public final class LookingAtBlockEntityDebugEntry extends DebugEntryLookingAt {
     public static final Identifier ID = Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "looking_at_block_entity");
+    private static final DebugGroup GROUP = DebugGroup.Builder.titleless().build();
 
     private final Map<BlockEntityType<?>, BiConsumer<List<String>, BlockEntity>> blockEntityEmitters = new HashMap<>();
 
@@ -41,7 +45,7 @@ public final class LookingAtBlockEntityDebugEntry extends DebugEntryLookingAt {
     }
 
     @Override
-    public void extractInfo(List<String> result, Level level, BlockPos pos) {
+    public void extractInfo(DebugScreenDisplayer displayer, List<String> result, Level level, BlockPos pos) {
         var blockEntity = level.getBlockEntity(pos);
         if (blockEntity == null) return;
 
@@ -52,8 +56,8 @@ public final class LookingAtBlockEntityDebugEntry extends DebugEntryLookingAt {
     }
 
     @Override
-    public Identifier group() {
-        return ID;
+    public DebugGroup group() {
+        return GROUP;
     }
 
     @SuppressWarnings("unchecked")

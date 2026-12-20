@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -78,6 +79,11 @@ dependencies {
     clientRuntimeOnly(libs.bundles.externalMods.fabric.runtime) {
         exclude("net.fabricmc", "fabric-loader")
         exclude("net.fabricmc.fabric-api")
+    }
+    // The MezzConfig versions pulled in by JEI require exactly Minecraft 26.4.
+    constraints {
+        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config-26.4-fabric:0.7.5")
+        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config_gui-26.4-fabric:mc26.4-0.6.7")
     }
 
     "testWithSodium"(libs.sodium.fabric)
@@ -209,7 +215,7 @@ loom {
             configureForGameTest()
 
             runDirectory = layout.projectDirectory.dir("run/testClient")
-            systemProperties.put("cctest.tags", "client,common")
+            systemProperties.put("cctest.defaultTags", "client,common")
         }
 
         register("gametest") {

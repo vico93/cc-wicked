@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2019 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -12,13 +13,14 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.CommandNode;
 import dan200.computercraft.shared.command.arguments.RepeatArgumentType;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 
-import static dan200.computercraft.shared.command.Exceptions.ARGUMENT_EXPECTED;
 import static dan200.computercraft.shared.command.builder.HelpingArgumentBuilder.literal;
 
 /**
@@ -27,9 +29,9 @@ import static dan200.computercraft.shared.command.builder.HelpingArgumentBuilder
  *
  * @param <S> The command source we consume.
  */
-public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
+public class CommandBuilder<S extends PermissionSetSupplier> implements CommandNodeBuilder<S, Command<S>> {
     private final List<ArgumentBuilder<S, ?>> args = new ArrayList<>();
-    private @Nullable Predicate<S> requires;
+    private @Nullable PermissionProviderCheck<S> requires;
 
     public static CommandBuilder<CommandSourceStack> args() {
         return new CommandBuilder<>();
@@ -41,7 +43,7 @@ public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
         return builder;
     }
 
-    public CommandBuilder<S> requires(Predicate<S> predicate) {
+    public CommandBuilder<S> requires(PermissionProviderCheck<S> predicate) {
         if (requires != null) throw new IllegalStateException("Requires already set");
         requires = predicate;
         return this;
@@ -57,7 +59,7 @@ public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
     }
 
     public <T> CommandNodeBuilder<S, ArgCommand<S, List<T>>> argManyValue(String name, ArgumentType<T> type, List<T> empty) {
-        return argMany(name, RepeatArgumentType.some(type, ARGUMENT_EXPECTED), empty);
+        return argMany(name, new RepeatArgumentType<>(SerializableArgument.unwrapOrThrow(type)), empty);
     }
 
     public <T> CommandNodeBuilder<S, ArgCommand<S, List<T>>> argManyValue(String name, ArgumentType<T> type, T defaultValue) {
@@ -73,7 +75,7 @@ public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
 
             // The node for one or more arguments
             ArgumentBuilder<S, ?> moreArg = RequiredArgumentBuilder
-                .<S, List<T>>argument(name, type)
+                .<S, List<T>>argument(name, type.toBrigadier())
                 .executes(ctx -> command.run(ctx, getList(ctx, name)));
 
             // Chain all of them together!

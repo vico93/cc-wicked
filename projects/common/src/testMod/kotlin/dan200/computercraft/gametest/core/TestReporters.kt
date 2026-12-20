@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -53,6 +54,7 @@ class OtrTestReporter(name: String, destination: File) : TestReporter {
             .add("java", Namespace.REPORTING_JAVA)
             .build()
 
+        destination.parentFile?.mkdirs()
         writer = Events.createDocumentWriter(namespaceRegistry, destination.toPath())
 
         writer.append(RootFactory.started(SUITE_ID, Instant.now(), name))

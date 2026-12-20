@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -363,10 +364,12 @@ fun GameTestHelper.setContainerItem(pos: BlockPos, slot: Int, item: ItemStack) {
  */
 fun GameTestHelper.placeItemAt(stack: ItemStack, pos: BlockPos, direction: Direction) {
     val player = makeMockPlayer(GameType.CREATIVE)
+    // Mock players start with random yaw. Face the player south to match the north-facing chest fixtures.
+    player.yRot = Direction.SOUTH.toYRot()
     player.setItemInHand(InteractionHand.MAIN_HAND, stack)
     val absolutePos = absolutePos(pos.relative(direction))
     val hit = BlockHitResult(Vec3.atCenterOf(absolutePos), direction, absolutePos, false)
-    stack.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+    assertTrue(stack.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit)).consumesAction(), "Failed to place $stack")
 }
 
 /**

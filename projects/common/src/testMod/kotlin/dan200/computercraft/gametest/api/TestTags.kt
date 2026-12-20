@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -14,7 +15,8 @@ object TestTags {
     const val COMMON = "common"
     const val CLIENT = "client"
 
-    private val tags: Set<String> = System.getProperty("cctest.tags", COMMON).split(',').toSet()
+    // The copied loader JVM arguments can appear after the explicit tags supplied by ClientJavaExec.
+    private val tags: Set<String> = System.getProperty("cctest.tags", System.getProperty("cctest.defaultTags", COMMON)).split(',').toSet()
 
     fun isEnabled(tag: String) = tags.contains(tag)
 }
