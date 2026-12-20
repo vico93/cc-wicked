@@ -392,12 +392,12 @@ class Turtle_Test {
             val turtle = helper.getBlockEntity(BlockPos(2, 1, 2), TurtleBlockEntity::class.java).access
             assertEquals(
                 helper.level.registryAccess().lookupOrThrow(ITurtleUpgrade.REGISTRY)
-                    .getValue(Identifier.fromNamespaceAndPath("cctest", "netherite_pickaxe")),
+                    .getValue(Identifier.fromNamespaceAndPath("cctest", "stone_pickaxe")),
                 turtle.getUpgrade(TurtleSide.LEFT)?.upgrade,
-                "Upgrade is a netherite pickaxe",
+                "Upgrade is a stone pickaxe",
             )
 
-            val item = ItemStack(Items.NETHERITE_PICKAXE)
+            val item = ItemStack(Items.STONE_PICKAXE)
             item.damageValue = 1
             item.enchant(
                 helper.level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)

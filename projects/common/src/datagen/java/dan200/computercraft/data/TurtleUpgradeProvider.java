@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -11,6 +12,8 @@ import dan200.computercraft.api.client.turtle.ItemUpgradeModel;
 import dan200.computercraft.api.client.turtle.SelectUpgradeModel;
 import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
+import dan200.computercraft.api.turtle.TurtleToolBuilder;
+import dan200.computercraft.api.turtle.TurtleToolDurability;
 import dan200.computercraft.client.turtle.TurtleShulkerModel;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.platform.PlatformHelper;
@@ -19,6 +22,7 @@ import dan200.computercraft.shared.turtle.upgrades.TurtleModem;
 import dan200.computercraft.shared.turtle.upgrades.TurtleSpeaker;
 import dan200.computercraft.shared.turtle.upgrades.TurtleStorage;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -36,11 +40,27 @@ class TurtleUpgradeProvider {
     private static final ResourceKey<ITurtleUpgrade> WIRELESS_MODEM_NORMAL = id("wireless_modem_normal");
     private static final ResourceKey<ITurtleUpgrade> WIRELESS_MODEM_ADVANCED = id("wireless_modem_advanced");
 
-    private static final ResourceKey<ITurtleUpgrade> DIAMOND_AXE = vanilla("diamond_axe");
-    private static final ResourceKey<ITurtleUpgrade> DIAMOND_PICKAXE = vanilla("diamond_pickaxe");
-    private static final ResourceKey<ITurtleUpgrade> DIAMOND_HOE = vanilla("diamond_hoe");
-    private static final ResourceKey<ITurtleUpgrade> DIAMOND_SHOVEL = vanilla("diamond_shovel");
-    private static final ResourceKey<ITurtleUpgrade> DIAMOND_SWORD = vanilla("diamond_sword");
+    // CC: Wicked: every vanilla tool material above stone can be equipped by a turtle.
+    // The tiers reflect material quality: netherite takes the old diamond behaviour
+    // (enchantable, never consumes durability), diamond/iron/gold are enchantable but
+    // consume durability when enchanted, and copper rejects enchanted tools entirely.
+    // Damage multipliers scale with the vanilla attack damage of each material,
+    // anchored on the original diamond values (axe 6.0, sword 9.0).
+    private record ToolSet(
+        String material, boolean allowEnchantments, TurtleToolDurability consumeDurability,
+        float axeDamage, float swordDamage
+    ) {
+    }
+
+    private static final ToolSet[] TOOL_SETS = {
+        new ToolSet("copper", false, TurtleToolDurability.ALWAYS, 6.0f, 6.4f),
+        new ToolSet("iron", true, TurtleToolDurability.WHEN_ENCHANTED, 6.0f, 7.7f),
+        new ToolSet("golden", true, TurtleToolDurability.WHEN_ENCHANTED, 4.7f, 5.1f),
+        new ToolSet("diamond", true, TurtleToolDurability.WHEN_ENCHANTED, 6.0f, 9.0f),
+        new ToolSet("netherite", true, TurtleToolDurability.NEVER, 6.7f, 10.3f),
+    };
+
+    private static final String[] TOOL_TYPES = {"axe", "pickaxe", "hoe", "shovel", "sword"};
 
     private static final ResourceKey<ITurtleUpgrade> SHULKER = id("shulker");
     private static final ResourceKey<ITurtleUpgrade> BUNDLE = id("bundle");
@@ -60,11 +80,30 @@ class TurtleUpgradeProvider {
         upgrades.register(WIRELESS_MODEM_NORMAL, new TurtleModem(Ingredient.of(ModRegistry.Items.WIRELESS_MODEM_NORMAL.get()), false));
         upgrades.register(WIRELESS_MODEM_ADVANCED, new TurtleModem(Ingredient.of(ModRegistry.Items.WIRELESS_MODEM_ADVANCED.get()), true));
 
-        tool(DIAMOND_AXE, Items.DIAMOND_AXE).damageMultiplier(6.0f).register(upgrades);
-        tool(DIAMOND_PICKAXE, Items.DIAMOND_PICKAXE).register(upgrades);
-        tool(DIAMOND_HOE, Items.DIAMOND_HOE).breakable(ComputerCraftTags.Blocks.TURTLE_HOE_BREAKABLE).register(upgrades);
-        tool(DIAMOND_SHOVEL, Items.DIAMOND_SHOVEL).breakable(ComputerCraftTags.Blocks.TURTLE_SHOVEL_BREAKABLE).register(upgrades);
-        tool(DIAMOND_SWORD, Items.DIAMOND_SWORD).breakable(ComputerCraftTags.Blocks.TURTLE_SWORD_BREAKABLE).damageMultiplier(9.0f).register(upgrades);
+        for (var set : TOOL_SETS) {
+            for (var type : TOOL_TYPES) {
+                var name = set.material() + "_" + type;
+                var item = upgrades.lookup(Registries.ITEM)
+                    .getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(name)))
+                    .value();
+                TurtleToolBuilder builder = tool(vanilla(name), item)
+                    .adjective(Component.translatable("upgrade.minecraft.diamond_" + type + ".adjective"))
+                    .consumeDurability(set.consumeDurability());
+                if (set.allowEnchantments()) builder.allowEnchantments();
+                switch (type) {
+                    case "axe" -> builder.damageMultiplier(set.axeDamage());
+                    case "hoe" -> builder.breakable(ComputerCraftTags.Blocks.TURTLE_HOE_BREAKABLE);
+                    case "shovel" -> builder.breakable(ComputerCraftTags.Blocks.TURTLE_SHOVEL_BREAKABLE);
+                    case "sword" -> {
+                        builder.breakable(ComputerCraftTags.Blocks.TURTLE_SWORD_BREAKABLE);
+                        builder.damageMultiplier(set.swordDamage());
+                    }
+                    default -> {
+                    }
+                }
+                builder.register(upgrades);
+            }
+        }
     }
 
     public static void registerStorage(BootstrapContext<ITurtleUpgrade> upgrades) {
@@ -85,11 +124,11 @@ class TurtleUpgradeProvider {
         out.accept(WIRELESS_MODEM_NORMAL.identifier(), createModemModel("normal"));
         out.accept(WIRELESS_MODEM_ADVANCED.identifier(), createModemModel("advanced"));
 
-        out.accept(DIAMOND_AXE.identifier(), ItemUpgradeModel.unbaked());
-        out.accept(DIAMOND_PICKAXE.identifier(), ItemUpgradeModel.unbaked());
-        out.accept(DIAMOND_HOE.identifier(), ItemUpgradeModel.unbaked());
-        out.accept(DIAMOND_SHOVEL.identifier(), ItemUpgradeModel.unbaked());
-        out.accept(DIAMOND_SWORD.identifier(), ItemUpgradeModel.unbaked());
+        for (var set : TOOL_SETS) {
+            for (var type : TOOL_TYPES) {
+                out.accept(vanilla(set.material() + "_" + type).identifier(), ItemUpgradeModel.unbaked());
+            }
+        }
 
         out.accept(SHULKER.identifier(), TurtleShulkerModel.unbaked());
         out.accept(BUNDLE.identifier(), ItemUpgradeModel.unbaked());

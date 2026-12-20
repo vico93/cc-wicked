@@ -1,0 +1,6 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_pickaxe.adjective"},
+  "allowEnchantments": true,
+  "item": "minecraft:netherite_pickaxe"
+}

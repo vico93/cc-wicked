@@ -1,0 +1,13 @@
+{
+  "type": "computercraft:impostor_shaped",
+  "category": "redstone",
+  "group": "computercraft:turtle_normal",
+  "key": {"#": "minecraft:copper_hoe", "T": "computercraft:turtle_normal"},
+  "pattern": ["#T"],
+  "result": {
+    "components": {
+      "computercraft:right_turtle_upgrade": {"id": "minecraft:copper_hoe", "item": {"id": "minecraft:copper_hoe"}}
+    },
+    "id": "computercraft:turtle_normal"
+  }
+}

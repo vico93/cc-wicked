@@ -1,0 +1,7 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_axe.adjective"},
+  "consumeDurability": "always",
+  "damageMultiplier": 6.0,
+  "item": "minecraft:copper_axe"
+}

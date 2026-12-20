@@ -1,0 +1,7 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_hoe.adjective"},
+  "breakable": "computercraft:turtle_hoe_harvestable",
+  "consumeDurability": "always",
+  "item": "minecraft:copper_hoe"
+}

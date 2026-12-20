@@ -1,0 +1,8 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_sword.adjective"},
+  "allowEnchantments": true,
+  "breakable": "computercraft:turtle_sword_harvestable",
+  "damageMultiplier": 10.3,
+  "item": "minecraft:netherite_sword"
+}
