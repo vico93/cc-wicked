@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -11,6 +12,7 @@ import dan200.computercraft.client.pocket.ClientPocketComputers;
 import dan200.computercraft.client.render.*;
 import dan200.computercraft.client.render.monitor.MonitorHighlightRenderer;
 import dan200.computercraft.client.render.monitor.MonitorRenderState;
+import dan200.computercraft.client.sound.DiskDriveMusic;
 import dan200.computercraft.client.sound.SpeakerManager;
 import dan200.computercraft.shared.CommonHooks;
 import dan200.computercraft.shared.ModRegistry;
@@ -47,6 +49,7 @@ public final class ClientHooks {
 
     public static void onTick() {
         FrameInfo.onTick();
+        DiskDriveMusic.tick();
     }
 
     public static void onRenderTick() {
@@ -56,6 +59,7 @@ public final class ClientHooks {
 
     public static void onWorldUnload() {
         MonitorRenderState.destroyAll();
+        DiskDriveMusic.reset();
         SpeakerManager.reset();
     }
 

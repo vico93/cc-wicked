@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -35,11 +36,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The underlying block entity for disk drives. This holds the main logic for the {@linkplain DiskDrivePeripheral disk
- * drive peripheral}, such as handling mounts and {@linkplain DiskDrivePeripheral#playAudio() playing audio}.
+ * drive peripheral}, such as handling mounts and {@linkplain DiskDrivePeripheral#playAudio playing audio}.
  * <p>
  * Most disk drive peripheral methods execute on the computer thread (largely due to historic reasons). This causes some
  * problems, as the disk item could be read by both the computer thread (via peripheral calls) and main thread (via
@@ -78,10 +78,11 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
     @GuardedBy("this")
     private @Nullable Mount mount;
 
-    private boolean recordPlaying = false;
-    // In order to avoid main-thread calls in the peripheral, we set flags to mark which operation should be performed,
-    // then read them when ticking.
-    private final AtomicReference<@Nullable RecordCommand> recordQueued = new AtomicReference<>(null);
+    // The last computer to request playback owns it until it stops or detaches. Send packets on the server thread.
+    @GuardedBy("this")
+    private @Nullable IComputerAccess recordComputer;
+    private volatile boolean recordQueued;
+    private boolean recordPlaying;
     private final AtomicBoolean ejectQueued = new AtomicBoolean(false);
 
     /**
@@ -107,7 +108,7 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
     @Override
     public void setRemoved() {
         super.setRemoved();
-        if (recordPlaying) stopRecord();
+        stopRecord();
     }
 
     public Direction getDirection() {
@@ -131,24 +132,7 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
     void serverTick() {
         if (stackDirty.getAndSet(false)) updateDiskFromMedia();
         if (ejectQueued.getAndSet(false)) ejectContents();
-
-        var recordQueued = this.recordQueued.getAndSet(null);
-        if (recordQueued != null) {
-            switch (recordQueued) {
-                case PLAY -> {
-                    var media = getMedia();
-                    var record = media.getAudio(getLevel().registryAccess());
-                    if (record != null) {
-                        recordPlaying = true;
-                        sendMessage(new PlayRecordClientMessage(getBlockPos(), Optional.of(record)));
-                    }
-                }
-                case STOP -> {
-                    stopRecord();
-                    recordPlaying = false;
-                }
-            }
-        }
+        if (recordQueued) updateRecord();
     }
 
     @Override
@@ -188,10 +172,7 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
         }
 
         // Stop music
-        if (recordPlaying) {
-            stopRecord();
-            recordPlaying = false;
-        }
+        stopRecord();
 
         // Use our new media, and (if needed) mount the new disk.
         mount = null;
@@ -280,15 +261,19 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
     void detach(IComputerAccess computer) {
         synchronized (this) {
             unmountDisk(computer, Nullability.assertNonNull(computers.remove(computer)));
+            if (recordComputer == computer) stopDiskAudio();
         }
     }
 
-    void playDiskAudio() {
-        recordQueued.set(RecordCommand.PLAY);
+    synchronized void playDiskAudio(IComputerAccess computer) {
+        if (!computers.containsKey(computer)) return;
+        recordComputer = computer;
+        recordQueued = true;
     }
 
-    void stopDiskAudio() {
-        recordQueued.set(RecordCommand.STOP);
+    synchronized void stopDiskAudio() {
+        recordComputer = null;
+        recordQueued = true;
     }
 
     void ejectDisk() {
@@ -368,7 +353,22 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
         getLevel().levelEvent(LevelEvent.SOUND_DISPENSER_DISPENSE, getBlockPos(), 0);
     }
 
-    private void stopRecord() {
+    private synchronized void updateRecord() {
+        recordQueued = false;
+        var record = recordComputer == null ? null : media.getAudio(getLevel().registryAccess());
+        if (record == null) {
+            stopRecord();
+        } else {
+            recordPlaying = true;
+            sendMessage(new PlayRecordClientMessage(getBlockPos(), Optional.of(record)));
+        }
+    }
+
+    private synchronized void stopRecord() {
+        recordComputer = null;
+        recordQueued = false;
+        if (!recordPlaying) return;
+        recordPlaying = false;
         sendMessage(new PlayRecordClientMessage(getBlockPos()));
     }
 
@@ -379,11 +379,6 @@ public final class DiskDriveBlockEntity extends AbstractContainerBlockEntity imp
     @Override
     protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
         return new DiskDriveMenu(id, inventory, this);
-    }
-
-    private enum RecordCommand {
-        PLAY,
-        STOP,
     }
 
     enum MountResult {

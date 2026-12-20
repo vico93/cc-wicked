@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -137,10 +138,12 @@ public class DiskDrivePeripheral implements IPeripheral {
 
     /**
      * Plays the audio in the inserted disk, if available.
+     *
+     * @param computer The computer starting playback.
      */
     @LuaFunction
-    public final void playAudio() {
-        diskDrive.playDiskAudio();
+    public final void playAudio(IComputerAccess computer) {
+        diskDrive.playDiskAudio(computer);
     }
 
     /**

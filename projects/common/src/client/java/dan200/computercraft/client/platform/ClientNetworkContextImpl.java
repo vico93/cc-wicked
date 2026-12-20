@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -8,6 +9,7 @@ import dan200.computercraft.client.ClientTableFormatter;
 import dan200.computercraft.client.gui.AbstractComputerScreen;
 import dan200.computercraft.client.gui.OptionScreen;
 import dan200.computercraft.client.pocket.ClientPocketComputers;
+import dan200.computercraft.client.sound.DiskDriveMusic;
 import dan200.computercraft.client.sound.SpeakerManager;
 import dan200.computercraft.shared.command.text.TableBuilder;
 import dan200.computercraft.shared.computer.core.ComputerState;
@@ -21,13 +23,11 @@ import dan200.computercraft.shared.peripheral.speaker.SpeakerPosition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LevelEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.UUID;
@@ -63,14 +63,7 @@ public final class ClientNetworkContextImpl implements ClientNetworkContext {
     @Override
     public void handlePlayRecord(BlockPos pos, @Nullable Holder<JukeboxSong> song) {
         var level = Minecraft.getInstance().level;
-        if (level == null) return;
-
-        if (song == null) {
-            level.levelEvent(LevelEvent.SOUND_STOP_JUKEBOX_SONG, pos, 0);
-        } else {
-            var id = level.registryAccess().lookupOrThrow(Registries.JUKEBOX_SONG).getIdOrThrow(song.value());
-            level.levelEvent(LevelEvent.SOUND_PLAY_JUKEBOX_SONG, pos, id);
-        }
+        if (level != null) DiskDriveMusic.setRecord(level, pos, song == null ? null : song.value());
     }
 
     @Override

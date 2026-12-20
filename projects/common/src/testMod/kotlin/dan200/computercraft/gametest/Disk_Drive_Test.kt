@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -8,6 +9,8 @@ import dan200.computercraft.core.apis.FSAPI
 import dan200.computercraft.gametest.api.*
 import dan200.computercraft.gametest.api.GameTest
 import dan200.computercraft.shared.ModRegistry
+import dan200.computercraft.shared.computer.blocks.ComputerBlockEntity
+import dan200.computercraft.shared.computer.core.ServerComputer
 import dan200.computercraft.shared.media.items.TreasureDisk
 import dan200.computercraft.shared.peripheral.diskdrive.DiskDriveBlock
 import dan200.computercraft.shared.peripheral.diskdrive.DiskDriveBlockEntity
@@ -17,10 +20,15 @@ import dan200.computercraft.shared.util.DataComponentUtil
 import dan200.computercraft.shared.util.NonNegativeId
 import dan200.computercraft.test.core.assertArrayEquals
 import dan200.computercraft.test.core.computer.getApi
+import net.minecraft.client.model.animal.parrot.ParrotModel
+import net.minecraft.client.sounds.SoundEventListener
 import net.minecraft.core.BlockPos
 import net.minecraft.core.component.DataComponents
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
+import net.minecraft.sounds.SoundSource
+import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.animal.parrot.Parrot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.block.RedstoneWireBlock
@@ -44,6 +52,86 @@ class Disk_Drive_Test {
             callPeripheral("right", "getAudioTitle")
                 .assertArrayEquals("C418 - 13", message = "Correct audio title")
         }
+    }
+
+    @GameTest(template = Structures.DEFAULT, tag = TestTags.CLIENT, timeoutTicks = Timeouts.COMPUTER_TIMEOUT)
+    fun Parrot_dance(helper: GameTestHelper) = helper.sequence {
+        val drive = BlockPos(0, 1, 0)
+        val near = BlockPos(0, 1, 3)
+        val label = getComputerLabel()
+        lateinit var computer: ServerComputer
+        lateinit var parrot: Parrot
+
+        fun dj(command: String, marker: String) {
+            thenExecute { computer.queueEvent("test_dj", arrayOf(command, marker)) }
+            thenComputerOk(marker = marker)
+        }
+
+        fun expectParty(expected: Boolean, message: String) {
+            // Allow for movement interpolation and several aiSteps after the initial jukebox event.
+            thenIdle(8)
+            thenOnClient {
+                val bird = minecraft.level!!.getEntity(parrot.id) as Parrot
+                assertEquals(expected, bird.isPartyParrot, message)
+                assertEquals(expected, ParrotModel.getPose(bird) == ParrotModel.Pose.PARTY, message)
+            }
+        }
+
+        thenExecute {
+            helper.positionAt(BlockPos(3, 1, 1))
+            helper.setBlock(drive, ModRegistry.Blocks.DISK_DRIVE.get())
+            helper.setContainerItem(drive, 0, ItemStack(Items.MUSIC_DISC_13))
+            helper.setBlock(drive.east(), ModRegistry.Blocks.COMPUTER_ADVANCED.get())
+            val block = helper.getBlockEntity(drive.east(), ComputerBlockEntity::class.java)
+            block.computerID = 0 // Run the CraftOS test script.
+            block.label = label
+            computer = block.createServerComputer()
+            parrot = helper.spawnWithNoFreeWill(EntityTypes.PARROT, near)
+            computer.turnOn()
+        }
+        thenComputerOk(marker = "ready")
+        expectParty(false, "Inserting a disc alone should not start a party")
+
+        var starts = 0
+        val listener = SoundEventListener { sound, _, _, _ -> if (sound.source == SoundSource.RECORDS) starts++ }
+        thenOnClient { minecraft.soundManager.addListener(listener) }
+        dj("play", "playing")
+        expectParty(true, "dj play should keep the parrot dancing after the command returns")
+        thenOnClient {
+            minecraft.soundManager.removeListener(listener)
+            assertEquals(1, starts, "Only one record should start")
+        }
+
+        // Still inside the notification box and close to the computer, but outside the drive's radius.
+        thenExecute { helper.moveTo(parrot, BlockPos(2, 1, 3)) }
+        expectParty(false, "Left the drive's radius")
+        thenExecute { helper.moveTo(parrot, near) }
+        expectParty(true, "Returned to a playing drive")
+        dj("stop", "stopped")
+        expectParty(false, "dj stop")
+
+        dj("play", "before_eject")
+        expectParty(true, "Replay")
+        thenExecute { (helper.getBlockEntity(drive, DiskDriveBlockEntity::class.java).peripheral() as DiskDrivePeripheral).ejectDisk() }
+        thenWaitUntil { helper.assertContainerLikeEmpty(drive) }
+        expectParty(false, "Disc ejected")
+
+        thenExecute { helper.setContainerItem(drive, 0, ItemStack(Items.MUSIC_DISC_13)) }
+        dj("play", "before_break")
+        expectParty(true, "New disc")
+        thenExecute { helper.level.destroyBlock(helper.absolutePos(drive), true) }
+        expectParty(false, "Drive broken")
+
+        thenExecute {
+            helper.setBlock(drive, ModRegistry.Blocks.DISK_DRIVE.get())
+            helper.setContainerItem(drive, 0, ItemStack(Items.MUSIC_DISC_13))
+        }
+        thenIdle(2)
+        dj("play", "before_shutdown")
+        expectParty(true, "Replacement drive")
+        thenExecute { computer.shutdown() }
+        thenWaitUntil { helper.assertTrue(!computer.isOn, "Waiting for shutdown") }
+        expectParty(false, "Computer shut down")
     }
 
     /**
