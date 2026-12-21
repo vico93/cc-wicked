@@ -37,7 +37,7 @@ iris-fabric = "1.12.5+26.4.1-fabric"
 iris-forge = "1.12.5+26.4.1-neoforge"
 jei = "32.5.0.14"
 modmenu = "22.0.0-rc.2"
-rei = "26.3.823"
+rei = "26.4.827"
 sodium = "0.9.4+mc26.4"
 mixinExtra = "0.5.4"
 create-forge = "6.0.0-6"
@@ -174,7 +174,7 @@ externalMods-common = ["iris-fabric", "jei-api", "nightConfig-core", "nightConfi
 externalMods-forge-compile = ["iris-forge", "jei-api"]
 externalMods-forge-runtime = ["jei-forge"]
 externalMods-fabric-compile = ["iris-fabric", "jei-api", "rei-api", "rei-builtin"]
-externalMods-fabric-runtime = ["modmenu", "jei-fabric"]
+externalMods-fabric-runtime = ["modmenu", "jei-fabric", "rei-fabric"]
 
 # Testing
 test = ["junit-jupiter-api", "junit-jupiter-params", "hamcrest", "jqwik-api"]
