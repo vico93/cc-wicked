@@ -58,7 +58,6 @@ repositories {
             includeGroup("maven.modrinth")
             includeGroup("me.shedaniel.cloth")
             includeGroup("me.shedaniel")
-            includeGroup("mezz.jei")
             includeGroup("net.caffeinemc")
             includeGroup("net.mezzdev.config")
             includeModule("com.terraformersmc", "modmenu")
