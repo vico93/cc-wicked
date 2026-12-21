@@ -80,11 +80,6 @@ dependencies {
         exclude("net.fabricmc", "fabric-loader")
         exclude("net.fabricmc.fabric-api")
     }
-    // The MezzConfig versions pulled in by JEI require exactly Minecraft 26.4.
-    constraints {
-        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config-26.4-fabric:0.7.5")
-        add("clientRuntimeOnly", "net.mezzdev.config:mezz_config_gui-26.4-fabric:mc26.4-0.6.7")
-    }
 
     "testWithSodium"(libs.sodium.fabric)
     "testWithIris"(libs.iris.fabric)
