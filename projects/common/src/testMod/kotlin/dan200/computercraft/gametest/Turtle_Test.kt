@@ -276,24 +276,24 @@ class Turtle_Test {
     }
 
     /**
-     * Checks turtles can hoe dirt.
+     * Checks turtles can hoe dirt with `use`.
      *
      * @see [#258](https://github.com/cc-tweaked/CC-Tweaked/issues/258)
      */
     @GameTest
     fun Hoe_dirt(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.dig(Optional.empty()).await().assertArrayEquals(true, message = "Dug with hoe") }
+        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used hoe") }
         thenExecute { helper.assertBlockPresent(Blocks.FARMLAND, BlockPos(1, 1, 1)) }
     }
 
     /**
-     * Checks turtles can hoe dirt with a block gap below them.
+     * Checks turtles can hoe dirt with a block gap below them using `useDown`.
      *
      * @see [#1527](https://github.com/cc-tweaked/CC-Tweaked/issues/1527)
      */
     @GameTest
     fun Hoe_dirt_below(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.digDown(Optional.empty()).await().assertArrayEquals(true, message = "Dug with hoe") }
+        thenOnComputer { turtle.useDown(Optional.empty()).await().assertArrayEquals(true, message = "Used hoe") }
         thenExecute { helper.assertBlockPresent(Blocks.FARMLAND, BlockPos(1, 0, 1)) }
     }
 
@@ -303,10 +303,64 @@ class Turtle_Test {
     @GameTest
     fun Hoe_dirt_distant(helper: GameTestHelper) = helper.sequence {
         thenOnComputer {
-            turtle.dig(Optional.empty()).await()
-                .assertArrayEquals(false, "Nothing to dig here", message = "Dug with hoe")
+            turtle.use(Optional.empty()).await()
+                .assertArrayEquals(false, "Cannot use item here", message = "Used hoe")
         }
         thenExecute { helper.assertBlockPresent(Blocks.DIRT, BlockPos(1, 1, 2)) }
+    }
+
+    /**
+     * Checks shovels make grass paths with `use`.
+     */
+    @GameTest
+    fun Use_shovel(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used shovel") }
+        thenExecute { helper.assertBlockPresent(Blocks.DIRT_PATH, BlockPos(1, 1, 1)) }
+    }
+
+    /**
+     * Checks `dig` breaks grass blocks instead of using the shovel to make a path.
+     */
+    @GameTest
+    fun Dig_breaks_grass(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer { turtle.dig(Optional.empty()).await().assertArrayEquals(true, message = "Dug grass block") }
+        thenExecute {
+            helper.assertBlockPresent(Blocks.AIR, BlockPos(1, 1, 1))
+            helper.assertContainerExactly(BlockPos(1, 1, 0), listOf(ItemStack(Items.DIRT)))
+        }
+    }
+
+    /**
+     * Checks axes strip logs with `use`.
+     */
+    @GameTest
+    fun Use_axe(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used axe") }
+        thenExecute { helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, BlockPos(1, 1, 1)) }
+    }
+
+    /**
+     * Checks `use("inventory")` fills an empty bucket from a water source.
+     */
+    @GameTest
+    fun Use_inventory_bucket(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer {
+            turtle.use(Optional.of("inventory")).await().assertArrayEquals(true, message = "Filled bucket")
+            assertEquals("minecraft:water_bucket", getTurtleItemDetail()["name"])
+        }
+        thenExecute { helper.assertBlockPresent(Blocks.AIR, BlockPos(1, 1, 1)) }
+    }
+
+    /**
+     * Checks `place` falls back to the selected item's right-click action when the item cannot be placed as a block.
+     */
+    @GameTest
+    fun Place_falls_back_to_use(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer {
+            turtle.place(ObjectArguments()).await().assertArrayEquals(true, message = "Used ender pearl")
+            assertEquals(0, turtle.getItemCount(Optional.of(1)), "Ender pearl was consumed")
+        }
+        thenExecute { helper.assertEntityPresent(EntityTypes.ENDER_PEARL) }
     }
 
     /**

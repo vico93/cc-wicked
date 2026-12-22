@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -62,6 +63,9 @@ public class TurtlePlaceCommand implements TurtleCommand {
         turtlePlayer.loadInventory(turtle);
         var message = new ErrorMessage();
         var result = deploy(stack, turtle, turtlePlayer, direction, extraArguments, message);
+        if (!result && message.message == null && !canPlaceAsBlock(stack)) {
+            result = TurtleUseCommand.useInventory(turtle, turtlePlayer, direction).isSuccess();
+        }
         turtlePlayer.unloadInventory(turtle);
         if (result) {
             // Animate and return success
@@ -248,6 +252,12 @@ public class TurtlePlaceCommand implements TurtleCommand {
             );
         }
         sign.setText(signText.asImmutable(), SignTextSlot.FRONT);
+    }
+
+    private static boolean canPlaceAsBlock(ItemStack stack) {
+        var item = stack.getItem();
+        return item instanceof BlockItem || item instanceof BucketItem || item instanceof PlaceOnFluidBlockItem ||
+            stack.is(ComputerCraftTags.Items.TURTLE_CAN_PLACE);
     }
 
     private static final class ErrorMessage {

@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. This API may be redistributed unmodified and in full only.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -139,7 +140,7 @@ public interface ITurtleUpgrade extends UpgradeBase {
     }
 
     /**
-     * Will only be called for Tool turtle. Called when turtle.dig() or turtle.attack() is called
+     * Will only be called for Tool turtle. Called when turtle.dig(), turtle.use() or turtle.attack() is called
      * by the turtle, and the tool is required to do some work.
      * <p>
      * Conforming implementations should fire loader-specific events when using the tool, for instance Forge's
@@ -148,12 +149,12 @@ public interface ITurtleUpgrade extends UpgradeBase {
      * @param turtle    Access to the turtle that the tool resides on.
      * @param side      Which side of the turtle (left or right) the tool resides on.
      * @param handle    The upgrade handle, equal to {@link ITurtleAccess#getUpgrade(TurtleSide)} for the tool's side.
-     * @param verb      Which action (dig or attack) the turtle is being called on to perform.
+     * @param verb      Which action (dig, use or attack) the turtle is being called on to perform.
      * @param direction Which world direction the action should be performed in, relative to the turtles
      *                  position. This will either be up, down, or the direction the turtle is facing, depending on
-     *                  whether dig, digUp or digDown was called.
-     * @return Whether the turtle was able to perform the action, and hence whether the {@code turtle.dig()}
-     * or {@code turtle.attack()} lua method should return true. If true is returned, the tool will perform
+     *                  whether dig, use, attack, or one of their up/down variants was called.
+     * @return Whether the turtle was able to perform the action, and hence whether the corresponding Lua method should
+     * return true. If true is returned, the tool will perform
      * a swinging animation. You may return {@code null} if this turtle is a Peripheral  and this method is not expected
      * to be called.
      */

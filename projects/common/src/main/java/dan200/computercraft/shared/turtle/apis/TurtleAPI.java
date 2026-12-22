@@ -54,7 +54,7 @@ import java.util.Optional;
  * <p>
  * By default, any diamond tool may be used as an upgrade (though more may be added with [datapacks]). The diamond
  * pickaxe may be used to break blocks (with [`turtle.dig`]), while the sword can attack entities ([`turtle.attack`]).
- * Other tools have more niche use-cases, for instance hoes can til dirt.
+ * Use [`turtle.use`] to use an equipped tool or an item from the turtle's inventory on a block or entity.
  * <p>
  * Some peripherals (namely [speakers][`speaker`] and Ender and Wireless [modems][`modem`]) can also be equipped as
  * upgrades. These are then accessible by accessing the `"left"` or `"right"` peripheral.
@@ -162,7 +162,8 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
-     * Attempt to break the block in front of the turtle.
+     * Attempt to break the block in front of the turtle. This only breaks blocks and never performs an item's use
+     * action. Use {@link #use(Optional)} to perform right-click interactions.
      * <p>
      * This requires a turtle tool capable of breaking the block. Diamond pickaxes
      * (mining turtles) can break any vanilla block breakable in survival mode,
@@ -211,11 +212,67 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
+     * Use an equipped tool or the currently selected inventory item on the block or entity in front of the turtle.
+     * <p>
+     * With no side, equipped tools are tried from left to right. Pass "left" or "right" to select one tool, or
+     * "inventory" to use the item in the currently selected inventory slot.
+     *
+     * @param side Which equipped tool or inventory item to use.
+     * @return The turtle command result.
+     * @cc.treturn boolean Whether the item was used.
+     * @cc.treturn string|nil The reason the item could not be used.
+     */
+    @LuaFunction
+    public final MethodResult use(Optional<String> side) throws LuaException {
+        return use(InteractDirection.FORWARD, side);
+    }
+
+    /**
+     * Use an equipped tool or the currently selected inventory item on the block or entity above the turtle.
+     * See {@link #use(Optional)} for the side argument.
+     *
+     * @param side Which equipped tool or inventory item to use.
+     * @return The turtle command result.
+     * @cc.treturn boolean Whether the item was used.
+     * @cc.treturn string|nil The reason the item could not be used.
+     */
+    @LuaFunction
+    public final MethodResult useUp(Optional<String> side) throws LuaException {
+        return use(InteractDirection.UP, side);
+    }
+
+    /**
+     * Use an equipped tool or the currently selected inventory item on the block or entity below the turtle.
+     * See {@link #use(Optional)} for the side argument.
+     *
+     * @param side Which equipped tool or inventory item to use.
+     * @return The turtle command result.
+     * @cc.treturn boolean Whether the item was used.
+     * @cc.treturn string|nil The reason the item could not be used.
+     */
+    @LuaFunction
+    public final MethodResult useDown(Optional<String> side) throws LuaException {
+        return use(InteractDirection.DOWN, side);
+    }
+
+    private MethodResult use(InteractDirection direction, Optional<String> side) throws LuaException {
+        var sideName = side.orElse(null);
+        if (sideName == null) return trackCommand(TurtleToolCommand.use(direction, null));
+
+        return switch (sideName) {
+            case "left" -> trackCommand(TurtleToolCommand.use(direction, TurtleSide.LEFT));
+            case "right" -> trackCommand(TurtleToolCommand.use(direction, TurtleSide.RIGHT));
+            case "inventory" -> trackCommand(new TurtleUseCommand(direction));
+            default -> throw new LuaException("Invalid side '" + sideName + "'. Expected 'left', 'right', or 'inventory'");
+        };
+    }
+
+    /**
      * Place a block or item into the world in front of the turtle.
      * <p>
      * "Placing" an item allows it to interact with blocks and entities in front of the turtle. For instance, buckets
-     * can pick up and place down fluids, and wheat can be used to breed cows. However, you cannot use {@link #place} to
-     * perform arbitrary block interactions, such as clicking buttons or flipping levers.
+     * can pick up and place down fluids, and wheat can be used to breed cows. If a non-placeable item uses its
+     * right-click action instead, this falls back to {@link #use(Optional)} with the inventory item.
      *
      * @param args Arguments to place.
      * @return The turtle command result.

@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. This API may be redistributed unmodified and in full only.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -19,6 +20,11 @@ public enum TurtleVerb {
      * The turtle called {@code turtle.dig()}, {@code turtle.digUp()} or {@code turtle.digDown()}.
      */
     DIG,
+
+    /**
+     * The turtle called {@code turtle.use()}, {@code turtle.useUp()} or {@code turtle.useDown()} with an equipped tool.
+     */
+    USE,
 
     /**
      * The turtle called {@code turtle.attack()}, {@code turtle.attackUp()} or {@code turtle.attackDown()}.

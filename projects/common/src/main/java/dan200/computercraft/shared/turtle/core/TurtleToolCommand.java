@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -58,5 +59,9 @@ public class TurtleToolCommand implements TurtleCommand {
 
     public static TurtleToolCommand dig(InteractDirection direction, @Nullable TurtleSide side) {
         return new TurtleToolCommand(TurtleVerb.DIG, direction, side);
+    }
+
+    public static TurtleToolCommand use(InteractDirection direction, @Nullable TurtleSide side) {
+        return new TurtleToolCommand(TurtleVerb.USE, direction, side);
     }
 }

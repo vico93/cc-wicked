@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -13,8 +14,8 @@ import dan200.computercraft.impl.upgrades.TurtleToolSpec;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.platform.PlatformHelper;
 import dan200.computercraft.shared.turtle.TurtleUtil;
-import dan200.computercraft.shared.turtle.core.TurtlePlaceCommand;
 import dan200.computercraft.shared.turtle.core.TurtlePlayer;
+import dan200.computercraft.shared.turtle.core.TurtleUseCommand;
 import dan200.computercraft.shared.util.DataComponentUtil;
 import dan200.computercraft.shared.util.DropConsumer;
 import dan200.computercraft.shared.util.WorldUtil;
@@ -39,7 +40,6 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -131,6 +131,7 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         return switch (verb) {
             case ATTACK -> attack(turtle, handle, direction);
             case DIG -> dig(turtle, handle, direction);
+            case USE -> use(turtle, handle, direction);
         };
     }
 
@@ -264,14 +265,6 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         var level = (ServerLevel) turtle.getLevel();
 
         return withEquippedItem(turtle, upgrade, direction, turtlePlayer -> {
-            var stack = turtlePlayer.player().getItemInHand(InteractionHand.MAIN_HAND);
-
-            // Right-click the block when using a shovel/hoe. Important that we do this before checking the block is
-            // present, as we allow doing these actions from slightly further away.
-            if (PlatformHelper.get().hasToolUsage(stack) && useTool(level, turtle, turtlePlayer, stack, direction)) {
-                return TurtleCommandResult.success();
-            }
-
             var blockPosition = turtle.getPosition().relative(direction);
             if (level.isEmptyBlock(blockPosition) || WorldUtil.isLiquidBlock(level, blockPosition)) {
                 return TurtleCommandResult.failure("Nothing to dig here");
@@ -290,34 +283,8 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         });
     }
 
-    /**
-     * Attempt to use a tool against a block instead.
-     *
-     * @param level        The current level.
-     * @param turtle       The current turtle.
-     * @param turtlePlayer The turtle player, already positioned and with a stack equipped.
-     * @param stack        The current tool's stack.
-     * @param direction    The direction this action occurs in.
-     * @return Whether the tool was successfully used.
-     * @see PlatformHelper#hasToolUsage(ItemStack)
-     */
-    private static boolean useTool(ServerLevel level, ITurtleAccess turtle, TurtlePlayer turtlePlayer, ItemStack stack, Direction direction) {
-        var position = turtle.getPosition().relative(direction);
-        // Allow digging one extra block below the turtle, as you can't till dirt/flatten grass if there's a block
-        // above.
-        if (direction == Direction.DOWN && level.isEmptyBlock(position)) position = position.relative(direction);
-
-        if (!level.isInWorldBounds(position) || level.isEmptyBlock(position) || turtlePlayer.isBlockProtected(level, position)) {
-            return false;
-        }
-
-        var hit = TurtlePlaceCommand.getHitResult(position, direction.getOpposite());
-        var result = PlatformHelper.get().useOn(turtlePlayer.player(), stack, hit);
-        return switch (result) {
-            case PlatformHelper.UseOnResult.Handled handled -> handled.result().consumesAction();
-            case PlatformHelper.UseOnResult.Continue canUse ->
-                canUse.item() && stack.useOn(new UseOnContext(turtlePlayer.player(), InteractionHand.MAIN_HAND, hit)).consumesAction();
-        };
+    private TurtleCommandResult use(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, Direction direction) {
+        return withEquippedItem(turtle, upgrade, direction, turtlePlayer -> TurtleUseCommand.use(turtle, turtlePlayer, direction));
     }
 
     private static boolean isTriviallyBreakable(BlockGetter reader, BlockPos pos, BlockState state) {

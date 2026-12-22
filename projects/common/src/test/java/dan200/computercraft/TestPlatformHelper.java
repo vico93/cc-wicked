@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -122,11 +123,6 @@ public class TestPlatformHelper extends AbstractComputerCraftAPI implements Plat
     @Override
     public ServerPlayer createFakePlayer(ServerLevel world, GameProfile name) {
         throw new UnsupportedOperationException("Cannot interact with the world inside tests");
-    }
-
-    @Override
-    public boolean hasToolUsage(ItemStack stack) {
-        throw new UnsupportedOperationException("Cannot query item properties inside tests");
     }
 
     @Override

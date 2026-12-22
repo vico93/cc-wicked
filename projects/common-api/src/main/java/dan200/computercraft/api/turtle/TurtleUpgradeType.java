@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. This API may be redistributed unmodified and in full only.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -11,8 +12,8 @@ package dan200.computercraft.api.turtle;
  */
 public enum TurtleUpgradeType {
     /**
-     * A tool is rendered as an item on the side of the turtle, and responds to the {@code turtle.dig()}
-     * and {@code turtle.attack()} methods (Such as pickaxe or sword on Mining and Melee turtles).
+     * A tool is rendered as an item on the side of the turtle, and responds to the {@code turtle.dig()},
+     * {@code turtle.use()} and {@code turtle.attack()} methods (Such as pickaxe or sword on Mining and Melee turtles).
      */
     TOOL,
 
