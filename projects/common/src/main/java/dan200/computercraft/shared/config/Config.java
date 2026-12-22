@@ -15,6 +15,7 @@ public final class Config {
     public static boolean commandRequireCreative = true;
 
     public static boolean enableCommandBlock = false;
+    public static boolean enableComputerChunkLoading = false;
     public static int modemRange = 64;
     public static int modemHighAltitudeRange = 384;
     public static int modemRangeDuringStorm = 64;
@@ -26,6 +27,7 @@ public final class Config {
     public static boolean turtlesNeedFuel = true;
     public static int turtleFuelLimit = 100000;
     public static boolean turtlesCanPush = true;
+    public static boolean enableTurtleChunkLoading = false;
 
     public static final int DEFAULT_COMPUTER_TERM_WIDTH = 51;
     public static final int DEFAULT_COMPUTER_TERM_HEIGHT = 19;

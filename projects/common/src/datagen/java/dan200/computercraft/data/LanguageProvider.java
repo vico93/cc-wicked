@@ -227,6 +227,8 @@ public final class LanguageProvider implements DataProvider {
         add(NoTermComputerScreen.HELP, "Pocket computer open. Press ESC to close.");
 
         // Config options
+        addConfigGroup(ConfigSpec.serverSpec, "computer", "Computers");
+        addConfigEntry(ConfigSpec.computerChunkLoading, "Keep normal computer chunks loaded");
         addConfigEntry(ConfigSpec.computerSpaceLimit, "Computer space limit (bytes)");
         addConfigEntry(ConfigSpec.floppySpaceLimit, "Floppy Disk space limit (bytes)");
         addConfigEntry(ConfigSpec.uploadMaxSize, "File upload size limit (bytes)");
@@ -269,6 +271,7 @@ public final class LanguageProvider implements DataProvider {
         addConfigEntry(ConfigSpec.turtlesNeedFuel, "Enable fuel");
         addConfigEntry(ConfigSpec.turtleFuelLimit, "Robot fuel limit");
         addConfigEntry(ConfigSpec.turtlesCanPush, "Robots can push entities");
+        addConfigEntry(ConfigSpec.turtleChunkLoading, "Keep robot chunks loaded");
 
         addConfigGroup(ConfigSpec.serverSpec, "term_sizes", "Terminal sizes");
         addConfigGroup(ConfigSpec.serverSpec, "term_sizes.computer", "Computer");

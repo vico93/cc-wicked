@@ -59,6 +59,7 @@ public final class ConfigSpec {
     private static NettyHttp.@Nullable Config httpConfig;
 
     public static final ConfigFile.Value<Boolean> commandBlockEnabled;
+    public static final ConfigFile.Value<Boolean> computerChunkLoading;
     public static final ConfigFile.Value<Integer> modemRange;
     public static final ConfigFile.Value<Integer> modemHighAltitudeRange;
     public static final ConfigFile.Value<Integer> modemRangeDuringStorm;
@@ -69,6 +70,7 @@ public final class ConfigSpec {
     public static final ConfigFile.Value<Boolean> turtlesNeedFuel;
     public static final ConfigFile.Value<Integer> turtleFuelLimit;
     public static final ConfigFile.Value<Boolean> turtlesCanPush;
+    public static final ConfigFile.Value<Boolean> turtleChunkLoading;
 
     public static final ConfigFile.Value<Integer> computerTermWidth;
     public static final ConfigFile.Value<Integer> computerTermHeight;
@@ -95,6 +97,17 @@ public final class ConfigSpec {
         }
 
         var builder = PlatformHelper.get().createConfigBuilder();
+
+        {
+            builder.comment("Options relating to block computers.");
+            builder.push("computer");
+
+            computerChunkLoading = builder
+                .comment("Keep normal block computers' chunks loaded. Command computers are excluded.")
+                .define("chunk_loading", false);
+
+            builder.pop();
+        }
 
         { // General computers
             computerSpaceLimit = builder
@@ -331,6 +344,10 @@ public final class ConfigSpec {
                     there is space to do so.""")
                 .define("can_push", Config.turtlesCanPush);
 
+            turtleChunkLoading = builder
+                .comment("Keep robot chunks loaded while the robots are present in them.")
+                .define("chunk_loading", false);
+
             builder.pop();
         }
 
@@ -418,8 +435,6 @@ public final class ConfigSpec {
             httpUploadBandwidth.get(),
             proxyConfig
         );
-        ServerContext.reloadConfig();
-
         // Peripheral
         Config.enableCommandBlock = commandBlockEnabled.get();
         Config.maxNotesPerTick = maxNotesPerTick.get();
@@ -433,10 +448,14 @@ public final class ConfigSpec {
         Config.turtlesNeedFuel = turtlesNeedFuel.get();
         Config.turtleFuelLimit = turtleFuelLimit.get();
         Config.turtlesCanPush = turtlesCanPush.get();
+        Config.enableComputerChunkLoading = computerChunkLoading.get();
+        Config.enableTurtleChunkLoading = turtleChunkLoading.get();
 
         // Terminal size
         Config.monitorWidth = monitorWidth.get();
         Config.monitorHeight = monitorHeight.get();
+
+        ServerContext.reloadConfig();
     }
 
     public static void syncClient() {

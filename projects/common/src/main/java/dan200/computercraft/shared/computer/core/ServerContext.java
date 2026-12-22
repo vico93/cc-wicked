@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -26,6 +27,8 @@ import dan200.computercraft.shared.peripheral.modem.wireless.WirelessNetwork;
 import dan200.computercraft.shared.util.IDAssigner;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -59,6 +62,7 @@ public final class ServerContext {
     private final MinecraftServer server;
 
     private final ServerComputerRegistry registry = new ServerComputerRegistry();
+    private final ChunkLoadingManager chunkLoading;
     private final GlobalMetrics metrics = new GlobalMetrics();
     private final ComputerContext context;
     private final MainThread mainThread;
@@ -69,6 +73,7 @@ public final class ServerContext {
 
     private ServerContext(MinecraftServer server) {
         this.server = server;
+        chunkLoading = new ChunkLoadingManager(server);
         storageDir = server.getWorldPath(FOLDER);
         mainThread = new MainThread(mainThreadConfig);
         context = ComputerContext.builder(new Environment(server))
@@ -135,6 +140,32 @@ public final class ServerContext {
         if (instance == null) return;
 
         instance.http.setConfig(ConfigSpec.getHttpConfig());
+        if (!instance.server.isStopped()) instance.server.executeIfPossible(instance.chunkLoading::reconcileConfig);
+    }
+
+    public static void onChunkLoad(LevelChunk chunk) {
+        var instance = ServerContext.instance;
+        if (instance == null || !(chunk.getLevel() instanceof ServerLevel level) || instance.server != level.getServer()) return;
+
+        instance.chunkLoading.onChunkLoad(chunk);
+    }
+
+    public static void onChunkUnload(LevelChunk chunk) {
+        var instance = ServerContext.instance;
+        if (instance == null || !(chunk.getLevel() instanceof ServerLevel level) || instance.server != level.getServer()) return;
+
+        instance.chunkLoading.onChunkUnload(chunk);
+    }
+
+    public static void onChunkTicketLevelChanged(ServerLevel level, long chunkPosition) {
+        var instance = ServerContext.instance;
+        if (instance == null || instance.server != level.getServer()) return;
+
+        instance.chunkLoading.onChunkTicketLevelChanged(level, chunkPosition);
+    }
+
+    public ChunkLoadingManager chunkLoading() {
+        return chunkLoading;
     }
 
     /**
@@ -160,6 +191,7 @@ public final class ServerContext {
      * Tick all components of this server context. This should <em>NOT</em> be called outside of {@link CommonHooks}.
      */
     public void tick() {
+        chunkLoading.tick();
         registry.update();
         mainThread.tick();
     }

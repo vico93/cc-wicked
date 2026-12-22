@@ -16,9 +16,11 @@ import dan200.computercraft.impl.UpgradeData;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.computer.blocks.AbstractComputerBlockEntity;
 import dan200.computercraft.shared.computer.blocks.ComputerPeripheral;
+import dan200.computercraft.shared.computer.core.ChunkLoadingManager;
 import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.computer.core.ComputerState;
 import dan200.computercraft.shared.computer.core.ServerComputer;
+import dan200.computercraft.shared.computer.core.ServerContext;
 import dan200.computercraft.shared.computer.core.TerminalSize;
 import dan200.computercraft.shared.config.Config;
 import dan200.computercraft.shared.container.BasicContainer;
@@ -105,6 +107,11 @@ public class TurtleBlockEntity extends AbstractComputerBlockEntity implements Ba
     @Override
     protected void unload() {
         if (!hasMoved()) super.unload();
+    }
+
+    @Override
+    public ChunkLoadingManager.DeviceKind getChunkLoadingKind() {
+        return ChunkLoadingManager.DeviceKind.ROBOT;
     }
 
     @Override
@@ -347,6 +354,7 @@ public class TurtleBlockEntity extends AbstractComputerBlockEntity implements Ba
         // Mark the other turtle as having moved, and so its peripheral is dead.
         copy.moveState = MoveState.MOVED;
         PlatformHelper.get().invalidateComponent(this);
+        if (getLevel() instanceof ServerLevel level) ServerContext.get(level.getServer()).chunkLoading().transfer(copy, this);
     }
 
     @Nullable

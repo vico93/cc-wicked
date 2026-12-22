@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -76,6 +77,7 @@ public final class CommonHooks {
         // ItemDetails requires creative tabs to be populated, however by default this is done lazily on the client and
         // not at all on the server! We instead do this once on server startup.
         CreativeModeTabs.tryRebuildTabContents(server.getWorldData().enabledFeatures(), false, server.registryAccess());
+        ServerContext.get(server).chunkLoading().reconcileStartup();
     }
 
     public static void onServerStopped() {
@@ -88,7 +90,13 @@ public final class CommonHooks {
 
     public static void onServerChunkUnload(LevelChunk chunk) {
         if (!(chunk.getLevel() instanceof ServerLevel)) throw new IllegalArgumentException("Not a server chunk.");
+        ServerContext.onChunkUnload(chunk);
         TickScheduler.onChunkUnload(chunk);
+    }
+
+    public static void onServerChunkLoad(LevelChunk chunk) {
+        if (!(chunk.getLevel() instanceof ServerLevel)) throw new IllegalArgumentException("Not a server chunk.");
+        ServerContext.onChunkLoad(chunk);
     }
 
     public static void onChunkWatch(LevelChunk chunk, ServerPlayer player) {
@@ -97,6 +105,7 @@ public final class CommonHooks {
 
     public static void onChunkTicketLevelChanged(ServerLevel level, long chunkPos, int oldLevel, int newLevel) {
         TickScheduler.onChunkTicketChanged(level, chunkPos, oldLevel, newLevel);
+        ServerContext.onChunkTicketLevelChanged(level, chunkPos);
     }
 
     public static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {

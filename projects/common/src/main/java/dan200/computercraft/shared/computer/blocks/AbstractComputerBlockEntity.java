@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -11,6 +12,7 @@ import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.impl.BundledRedstone;
 import dan200.computercraft.shared.ModRegistry;
+import dan200.computercraft.shared.computer.core.ChunkLoadingManager;
 import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.computer.core.ComputerState;
 import dan200.computercraft.shared.computer.core.ServerComputer;
@@ -77,6 +79,7 @@ public abstract class AbstractComputerBlockEntity extends BlockEntity implements
     @Override
     public void setRemoved() {
         super.setRemoved();
+        if (getLevel() instanceof ServerLevel level) ServerContext.get(level.getServer()).chunkLoading().unregister(this);
         unload();
     }
 
@@ -91,7 +94,8 @@ public abstract class AbstractComputerBlockEntity extends BlockEntity implements
     }
 
     protected void serverTick() {
-        if (getLevel().isClientSide()) return;
+        if (!(getLevel() instanceof ServerLevel level)) return;
+        ServerContext.get(level.getServer()).chunkLoading().register(this);
         if (computerID < 0 && !startOn) return; // Don't tick if we don't need a computer!
 
         var computer = createServerComputer();
@@ -359,6 +363,10 @@ public abstract class AbstractComputerBlockEntity extends BlockEntity implements
 
     public ComputerFamily getFamily() {
         return family;
+    }
+
+    public ChunkLoadingManager.@Nullable DeviceKind getChunkLoadingKind() {
+        return family == ComputerFamily.NORMAL ? ChunkLoadingManager.DeviceKind.COMPUTER : null;
     }
 
     public final ServerComputer createServerComputer() {
