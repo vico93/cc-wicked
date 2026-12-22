@@ -39,3 +39,6 @@ dependencies {
   runtimeOnly("cc.tweaked:cc-wicked-$mcVersion-fabric:$cctVersion")
 }
 ```
+----
+
+*Made with virtual* 💓 *by [Muse.ai](https://ai.meta.com/muse/) and [GPT 6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/)* 🤖🤖
