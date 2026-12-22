@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2024 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -65,6 +66,25 @@ public final class SafeDispatchCodec<K, V> extends MapCodec<V> {
      */
     public static <K, V> Codec<V> ofRegistry(ResourceKey<Registry<K>> typeRegistry, Function<V, K> type, Function<K, MapCodec<? extends V>> instanceCodec) {
         return codec(Codec.lazyInitialized(() -> RegistryHelper.getRegistry(typeRegistry).byNameCodec()), type, instanceCodec);
+    }
+
+    /**
+     * Create a safe dispatch codec for types in a specific root registry.
+     *
+     * @param rootRegistry  The root registry.
+     * @param typeRegistry  The built-in registry of types.
+     * @param type          The function to get the type of an instance.
+     * @param instanceCodec The codec to decode an instance.
+     * @param <K>           The type of keys.
+     * @param <V>           The type of values.
+     * @return The dispatch codec.
+     */
+    public static <K, V> Codec<V> ofRegistry(Registry<? extends Registry<?>> rootRegistry, ResourceKey<Registry<K>> typeRegistry, Function<V, K> type, Function<K, MapCodec<? extends V>> instanceCodec) {
+        if (!rootRegistry.key().identifier().equals(typeRegistry.registry())) {
+            throw new IllegalArgumentException("Root registry must match typeRegistry");
+        }
+
+        return codec(Codec.lazyInitialized(() -> RegistryHelper.getRegistry(rootRegistry, typeRegistry).byNameCodec()), type, instanceCodec);
     }
 
     @Override

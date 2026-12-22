@@ -7,7 +7,7 @@ package dan200.computercraft.client;
 
 import com.google.common.reflect.TypeToken;
 import dan200.computercraft.api.ComputerCraftAPI;
-import dan200.computercraft.api.client.turtle.RegisterTurtleModelEvent;
+import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.client.platform.ClientNetworkContextImpl;
 import dan200.computercraft.client.platform.ForgeModelKey;
 import dan200.computercraft.client.platform.ModelKey;
@@ -30,8 +30,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.client.registries.NewClientRegistryEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -75,12 +77,13 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void registerTurtleModels(RegisterTurtleModelEvent event) {
-        ClientRegistry.registerTurtleModels(event);
+    public static void registerRegistries(NewClientRegistryEvent event) {
+        event.create(new RegistryBuilder<>(TurtleUpgradeModel.typeRegistry()));
     }
 
     @SubscribeEvent
     public static void registerClientObjects(RegisterEvent event) {
+        event.register(TurtleUpgradeModel.typeRegistry(), helper -> ClientRegistry.registerTurtleModels(helper::register));
         event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, helper -> ClientRegistry.registerBlockEntityRenderers(helper::register));
         event.register(ClientRegistries.MENU_SCREEN, helper -> ClientRegistry.registerMenuScreens(helper::register));
         event.register(ClientRegistries.ITEM_MODEL_TYPE, helper -> ClientRegistry.registerItemModels(helper::register));

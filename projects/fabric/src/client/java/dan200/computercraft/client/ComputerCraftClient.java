@@ -9,7 +9,7 @@ import com.mojang.blaze3d.Blaze3D;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dan200.computercraft.api.ComputerCraftAPI;
-import dan200.computercraft.api.client.FabricComputerCraftAPIClient;
+import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.client.platform.ClientNetworkContextImpl;
 import dan200.computercraft.client.platform.FabricModelKey;
 import dan200.computercraft.client.platform.ModelKey;
@@ -19,6 +19,7 @@ import dan200.computercraft.shared.ComputerCraft;
 import dan200.computercraft.shared.config.ConfigSpec;
 import dan200.computercraft.shared.network.NetworkMessages;
 import dan200.computercraft.shared.platform.FabricConfigFile;
+import dan200.computercraft.shared.util.RegistryHelper;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -59,7 +60,8 @@ public class ComputerCraftClient {
         }
 
         ClientRegistry.registerBlockEntityRenderers((id, value) -> Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id, value));
-        ClientRegistry.registerTurtleModels(FabricComputerCraftAPIClient::registerTurtleUpgradeModeller);
+        var turtleModels = RegistryHelper.getRegistry(BuiltInClientRegistries.REGISTRY, TurtleUpgradeModel.typeRegistry());
+        ClientRegistry.registerTurtleModels((id, value) -> Registry.register(turtleModels, id, value));
         ClientRegistry.registerMenuScreens((id, value) -> Registry.register(BuiltInClientRegistries.MENU_SCREEN, id, value));
         ClientRegistry.registerItemModels((id, value) -> Registry.register(BuiltInClientRegistries.ITEM_MODEL_TYPE, id, value));
         ClientRegistry.registerItemColours((id, value) -> Registry.register(BuiltInClientRegistries.ITEM_TINT_SOURCE_TYPE, id, value));

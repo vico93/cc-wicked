@@ -7,7 +7,10 @@ package dan200.computercraft.client;
 
 import com.mojang.serialization.MapCodec;
 import dan200.computercraft.api.client.StandaloneModel;
-import dan200.computercraft.api.client.turtle.*;
+import dan200.computercraft.api.client.turtle.BasicUpgradeModel;
+import dan200.computercraft.api.client.turtle.ItemUpgradeModel;
+import dan200.computercraft.api.client.turtle.SelectUpgradeModel;
+import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.client.gui.*;
 import dan200.computercraft.client.item.colour.PocketComputerLight;
 import dan200.computercraft.client.item.model.TurtleOverlayModel;
@@ -120,11 +123,11 @@ public final class ClientRegistry {
         register.accept(type.id(), factory);
     }
 
-    public static void registerTurtleModels(RegisterTurtleUpgradeModel register) {
-        register.register(BasicUpgradeModel.ID, BasicUpgradeModel.CODEC);
-        register.register(ItemUpgradeModel.ID, ItemUpgradeModel.CODEC);
-        register.register(SelectUpgradeModel.ID, SelectUpgradeModel.CODEC);
-        register.register(TurtleShulkerModel.ID, TurtleShulkerModel.CODEC);
+    public static void registerTurtleModels(BiConsumer<Identifier, MapCodec<? extends TurtleUpgradeModel.Unbaked>> register) {
+        register.accept(BasicUpgradeModel.ID, BasicUpgradeModel.CODEC);
+        register.accept(ItemUpgradeModel.ID, ItemUpgradeModel.CODEC);
+        register.accept(SelectUpgradeModel.ID, SelectUpgradeModel.CODEC);
+        register.accept(TurtleShulkerModel.ID, TurtleShulkerModel.CODEC);
     }
 
     private static final Identifier[] EXTRA_MODELS = {

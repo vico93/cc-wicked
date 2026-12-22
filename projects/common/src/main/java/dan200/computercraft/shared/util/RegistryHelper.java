@@ -34,9 +34,21 @@ public final class RegistryHelper {
      * @param <T> The contents of the registry
      * @return The associated registry.
      */
-    @SuppressWarnings("unchecked")
     public static <T> Registry<T> getRegistry(ResourceKey<Registry<T>> id) {
-        var registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(id.identifier());
+        return getRegistry(BuiltInRegistries.REGISTRY, id);
+    }
+
+    /**
+     * Find a registry from a {@link ResourceKey}, throwing if it does not exist.
+     *
+     * @param registries The registry of registries.
+     * @param id         The id of the registry.
+     * @param <T>        The contents of the registry.
+     * @return The associated registry.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> Registry<T> getRegistry(Registry<? extends Registry<?>> registries, ResourceKey<Registry<T>> id) {
+        var registry = (Registry<T>) registries.getValue(id.identifier());
         if (registry == null) throw new IllegalArgumentException("Unknown registry " + id);
         return registry;
     }
