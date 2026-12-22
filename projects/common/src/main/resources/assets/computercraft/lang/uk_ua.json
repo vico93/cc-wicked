@@ -76,7 +76,7 @@
     "gui.computercraft.config.command_require_creative": "Командний комп'ютер вимагає режиму творчості",
     "gui.computercraft.config.command_require_creative.tooltip": "Для взаємодії з командним комп'ютером, гравець має бути в режимі\nтворчості. Це поведінка скопійована з поведінки за замовчуванням для командних блоків.",
     "gui.computercraft.config.computer_space_limit": "Обмеження комп'ютерного простору (в байтах)",
-    "gui.computercraft.config.computer_space_limit.tooltip": "Обмеження на займаєме місце на диску комп'ютерами та черепахами, в байтах.",
+    "gui.computercraft.config.computer_space_limit.tooltip": "Обмеження на займаєме місце на диску комп'ютерами та роботми, в байтах.",
     "gui.computercraft.config.default_computer_settings": "Налаштування комп'ютера за замовчуванням",
     "gui.computercraft.config.default_computer_settings.tooltip": "Список налашатувань за замовчуванням, розділених комою, що будуть нашалтовані на нових комп'ютерахНаприклад: \"shell.autocomplete=false,lua.autocomplete=false,edit.autocomplete=false\"\nвідключить усі автодоповнення.",
     "gui.computercraft.config.disabled_generic_methods": "Вимкнути узагальнені методи",

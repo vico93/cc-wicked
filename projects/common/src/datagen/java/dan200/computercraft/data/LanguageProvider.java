@@ -90,13 +90,13 @@ public final class LanguageProvider implements DataProvider {
         add(ModRegistry.Items.WIRED_MODEM_FULL.get(), "Wired Modem");
         add(ModRegistry.Items.REDSTONE_RELAY.get(), "Redstone Relay");
 
-        add(ModRegistry.Items.TURTLE_NORMAL.get(), "Turtle");
-        add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded", "%s Turtle");
-        add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded_twice", "%s %s Turtle");
+        add(ModRegistry.Items.TURTLE_NORMAL.get(), "Robot");
+        add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded", "%s Robot");
+        add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded_twice", "%s %s Robot");
 
-        add(ModRegistry.Items.TURTLE_ADVANCED.get(), "Advanced Turtle");
-        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded", "Advanced %s Turtle");
-        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded_twice", "Advanced %s %s Turtle");
+        add(ModRegistry.Items.TURTLE_ADVANCED.get(), "Advanced Robot");
+        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded", "Advanced %s Robot");
+        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded_twice", "Advanced %s %s Robot");
 
         add(ModRegistry.Items.DISK.get(), "Floppy Disk");
         add(ModRegistry.Items.TREASURE_DISK.get(), "Floppy Disk");
@@ -113,13 +113,13 @@ public final class LanguageProvider implements DataProvider {
 
         // Tags (for EMI)
         add(ComputerCraftTags.Items.COMPUTER, "Computers");
-        add(ComputerCraftTags.Items.TURTLE, "Turtles");
+        add(ComputerCraftTags.Items.TURTLE, "Robots");
         add(ComputerCraftTags.Items.WIRED_MODEM, "Wired modems");
         add(ComputerCraftTags.Items.MONITOR, "Monitors");
         add(ComputerCraftTags.Items.DISKS, "Disks");
         add(ComputerCraftTags.Items.POCKET_COMPUTERS, "Pocket Computers");
         add(ComputerCraftTags.Items.DYEABLE, "Dyable items");
-        add(ComputerCraftTags.Items.TURTLE_CAN_PLACE, "Turtle-placeable items");
+        add(ComputerCraftTags.Items.TURTLE_CAN_PLACE, "Robot-placeable items");
 
         // Turtle/pocket upgrades
         add("upgrade.minecraft.diamond_sword.adjective", "Melee");
@@ -133,7 +133,7 @@ public final class LanguageProvider implements DataProvider {
         add("upgrade.computercraft.speaker.adjective", "Noisy");
         add(TurtleStorage.ADJECTIVE, "Storage");
 
-        add(TurtleStorage.DATA_PACK_TRANSLATION, "Turtle storage upgrades");
+        add(TurtleStorage.DATA_PACK_TRANSLATION, "Robot storage upgrades");
 
         add(CableBlockEntity.PERIPHERAL_CONNECTED, "Peripheral \"%s\" connected to network");
         add(CableBlockEntity.PERIPHERAL_DISCONNECTED, "Peripheral \"%s\" disconnected from network");
@@ -159,7 +159,7 @@ public final class LanguageProvider implements DataProvider {
         add("commands.computercraft.tp.desc", "Teleport to the location of a computer. You can either specify the computer's instance id (e.g. 123) or computer id (e.g #123).");
         add("commands.computercraft.tp.action", "Teleport to this computer");
         add("commands.computercraft.view.synopsis", "View the terminal of a computer.");
-        add("commands.computercraft.view.desc", "Open the terminal of a computer, allowing remote control of a computer. This does not provide access to turtle's inventories. You can either specify the computer's instance id (e.g. 123) or computer id (e.g #123).");
+        add("commands.computercraft.view.desc", "Open the terminal of a computer, allowing remote control of a computer. This does not provide access to robot's inventories. You can either specify the computer's instance id (e.g. 123) or computer id (e.g #123).");
         add("commands.computercraft.view.action", "View this computer");
         add("commands.computercraft.view.not_player", "Cannot open terminal for non-player");
         add("commands.computercraft.track.synopsis", "Track execution times for computers.");
@@ -207,7 +207,7 @@ public final class LanguageProvider implements DataProvider {
         add(Metrics.HTTP_DOWNLOAD, "HTTP download");
         add(Metrics.WEBSOCKET_INCOMING, "Websocket incoming");
         add(Metrics.WEBSOCKET_OUTGOING, "Websocket outgoing");
-        add(Metrics.TURTLE_OPS, "Turtle operations");
+        add(Metrics.TURTLE_OPS, "Robot operations");
 
         add(AggregatedMetric.TRANSLATION_PREFIX + Aggregate.MAX.id(), "%s (max)");
         add(AggregatedMetric.TRANSLATION_PREFIX + Aggregate.AVG.id(), "%s (avg)");
@@ -272,11 +272,11 @@ public final class LanguageProvider implements DataProvider {
         addConfigEntry(ConfigSpec.maxNotesPerTick, "Maximum notes that a computer can play at once");
         addConfigEntry(ConfigSpec.monitorBandwidth, "Monitor bandwidth");
 
-        addConfigGroup(ConfigSpec.serverSpec, "turtle", "Turtles");
+        addConfigGroup(ConfigSpec.serverSpec, "turtle", "Robots");
         addConfigEntry(ConfigSpec.turtlesNeedFuel, "Enable fuel");
-        addConfigEntry(ConfigSpec.turtleFuelLimit, "Turtle fuel limit");
-        addConfigEntry(ConfigSpec.advancedTurtleFuelLimit, "Advanced Turtle fuel limit");
-        addConfigEntry(ConfigSpec.turtlesCanPush, "Turtles can push entities");
+        addConfigEntry(ConfigSpec.turtleFuelLimit, "Robot fuel limit");
+        addConfigEntry(ConfigSpec.advancedTurtleFuelLimit, "Advanced Robot fuel limit");
+        addConfigEntry(ConfigSpec.turtlesCanPush, "Robots can push entities");
 
         addConfigGroup(ConfigSpec.serverSpec, "term_sizes", "Terminal sizes");
         addConfigGroup(ConfigSpec.serverSpec, "term_sizes.computer", "Computer");
