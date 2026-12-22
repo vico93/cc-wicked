@@ -7,7 +7,7 @@ SPDX-License-Identifier: MPL-2.0
 
 # CC: Wicked
 
-Fork of CC:Tweaked (made with AI, so that's why it's wicked :P) with QoL changes and some changes to be more aligned with modern Minecraft.
+Fork of CC:Tweaked (made with AI, so that's why it's wicked :P) with QoL changes and some changes to be more aligned with modern Minecraft. Check [in the wiki](https://github.com/vico93/cc-wicked/wiki) what are the main differences and changes.
 
 CC: Wicked is an independent fork. It is not affiliated with or endorsed by the CC: Tweaked or
 ComputerCraft teams. It runs on Fabric and NeoForge. The port to Minecraft 26.4.x is a work in
