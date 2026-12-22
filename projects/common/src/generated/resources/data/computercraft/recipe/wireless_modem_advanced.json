@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "key": {"#": "#c:ingots/gold", "E": "minecraft:ender_eye"},
+  "key": {"#": "#c:nuggets/gold", "E": "minecraft:ender_eye"},
   "pattern": ["###", "#E#", "###"],
   "result": {"id": "computercraft:wireless_modem_advanced"}
 }

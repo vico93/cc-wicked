@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -37,7 +38,6 @@ final class ResourceMetadataProvider implements DataProvider {
 
     private void register(Builder builder) {
         for (var computerTextures : List.of(
-            GuiSprites.COMPUTER_ADVANCED,
             GuiSprites.COMPUTER_COLOUR,
             GuiSprites.COMPUTER_COMMAND,
             GuiSprites.COMPUTER_NORMAL

@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -23,8 +24,7 @@ public final class Config {
     public static long monitorBandwidth = 1_000_000;
 
     public static boolean turtlesNeedFuel = true;
-    public static int turtleFuelLimit = 20000;
-    public static int advancedTurtleFuelLimit = 100000;
+    public static int turtleFuelLimit = 100000;
     public static boolean turtlesCanPush = true;
 
     public static final int DEFAULT_COMPUTER_TERM_WIDTH = 51;

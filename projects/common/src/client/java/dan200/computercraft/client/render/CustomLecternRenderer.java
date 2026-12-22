@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2024 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -14,7 +15,6 @@ import dan200.computercraft.client.render.text.FixedWidthFontRenderer;
 import dan200.computercraft.core.terminal.Terminal;
 import dan200.computercraft.core.util.Colour;
 import dan200.computercraft.shared.ModRegistry;
-import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.lectern.CustomLecternBlockEntity;
 import dan200.computercraft.shared.media.items.PrintoutData;
 import dan200.computercraft.shared.media.items.PrintoutItem;
@@ -94,10 +94,10 @@ public class CustomLecternRenderer implements BoundedBlockEntityRenderer<CustomL
         var item = lectern.getItem();
         if (item.getItem() instanceof PrintoutItem) {
             state.setPrintout(item.is(ModRegistry.Items.PRINTED_BOOK.get()), PrintoutData.getOrEmpty(item).pages());
-        } else if (item.getItem() instanceof PocketComputerItem pocket) {
+        } else if (item.getItem() instanceof PocketComputerItem) {
             var computer = ClientPocketComputers.get(item);
             state.setPocket(
-                pocket.getFamily(), DyedItemColor.getOrDefault(item, -1),
+                DyedItemColor.getOrDefault(item, -1),
                 ARGB.opaque(computer == null || computer.getLightState() == -1 ? Colour.BLACK.getHex() : computer.getLightState()),
                 // Only render a terminal if we're close to it.
                 computer == null || !Vec3.atCenterOf(lectern.getBlockPos()).closerThan(camera, POCKET_TERMINAL_RENDER_DISTANCE)
@@ -128,7 +128,7 @@ public class CustomLecternRenderer implements BoundedBlockEntityRenderer<CustomL
                 );
             }
         } else if (state.type == Type.POCKET_COMPUTER) {
-            pocketModel.submit(poseStack, collector, sprites, state.lightCoords, state.pocketFamily, state.pocketColour, state.pocketLight);
+            pocketModel.submit(poseStack, collector, sprites, state.lightCoords, state.pocketColour, state.pocketLight);
 
             applyPocketComputerTerminalTransform(poseStack);
 
@@ -199,7 +199,6 @@ public class CustomLecternRenderer implements BoundedBlockEntityRenderer<CustomL
         private boolean isBook;
         private final LecternPrintoutModel.State printoutState = new LecternPrintoutModel.State();
 
-        private ComputerFamily pocketFamily = ComputerFamily.NORMAL;
         private int pocketColour;
         private int pocketLight;
         private @Nullable Terminal pocketTerminal; // TODO: Make this immutable
@@ -220,9 +219,8 @@ public class CustomLecternRenderer implements BoundedBlockEntityRenderer<CustomL
             this.pocketTerminal = null;
         }
 
-        private void setPocket(ComputerFamily family, int colour, int light, @Nullable Terminal terminal) {
+        private void setPocket(int colour, int light, @Nullable Terminal terminal) {
             this.type = Type.POCKET_COMPUTER;
-            this.pocketFamily = family;
             this.pocketColour = colour;
             this.pocketLight = light;
             this.pocketTerminal = terminal;

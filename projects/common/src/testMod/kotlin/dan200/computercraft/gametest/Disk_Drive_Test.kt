@@ -81,7 +81,7 @@ class Disk_Drive_Test {
             helper.positionAt(BlockPos(3, 1, 1))
             helper.setBlock(drive, ModRegistry.Blocks.DISK_DRIVE.get())
             helper.setContainerItem(drive, 0, ItemStack(Items.MUSIC_DISC_13))
-            helper.setBlock(drive.east(), ModRegistry.Blocks.COMPUTER_ADVANCED.get())
+            helper.setBlock(drive.east(), ModRegistry.Blocks.COMPUTER_NORMAL.get())
             val block = helper.getBlockEntity(drive.east(), ComputerBlockEntity::class.java)
             block.computerID = 0 // Run the CraftOS test script.
             block.label = label

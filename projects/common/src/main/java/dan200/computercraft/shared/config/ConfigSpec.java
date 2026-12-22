@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -67,7 +68,6 @@ public final class ConfigSpec {
 
     public static final ConfigFile.Value<Boolean> turtlesNeedFuel;
     public static final ConfigFile.Value<Integer> turtleFuelLimit;
-    public static final ConfigFile.Value<Integer> advancedTurtleFuelLimit;
     public static final ConfigFile.Value<Boolean> turtlesCanPush;
 
     public static final ConfigFile.Value<Integer> computerTermWidth;
@@ -322,12 +322,8 @@ public final class ConfigSpec {
                 .define("need_fuel", Config.turtlesNeedFuel);
 
             turtleFuelLimit = builder
-                .comment("The fuel limit for Turtles.")
-                .defineInRange("normal_fuel_limit", Config.turtleFuelLimit, 0, Integer.MAX_VALUE);
-
-            advancedTurtleFuelLimit = builder
-                .comment("The fuel limit for Advanced Turtles.")
-                .defineInRange("advanced_fuel_limit", Config.advancedTurtleFuelLimit, 0, Integer.MAX_VALUE);
+                .comment("The fuel limit for Robots.")
+                .defineInRange("fuel_limit", Config.turtleFuelLimit, 0, Integer.MAX_VALUE);
 
             turtlesCanPush = builder
                 .comment("""
@@ -436,7 +432,6 @@ public final class ConfigSpec {
         // Turtles
         Config.turtlesNeedFuel = turtlesNeedFuel.get();
         Config.turtleFuelLimit = turtleFuelLimit.get();
-        Config.advancedTurtleFuelLimit = advancedTurtleFuelLimit.get();
         Config.turtlesCanPush = turtlesCanPush.get();
 
         // Terminal size

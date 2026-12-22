@@ -1,4 +1,5 @@
 -- SPDX-FileCopyrightText: 2017 Daniel Ratcliffe
+-- SPDX-FileCopyrightText: 2026 Vinícius Pontin
 --
 -- SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -308,7 +309,7 @@ end
 --- Get the path where programs are located.
 --
 -- The path is composed of a list of directory names in a string, each separated
--- by a colon (`:`). On normal turtles will look in the current directory (`.`),
+-- by a colon (`:`). On robots this will look in the current directory (`.`),
 -- `/rom/programs` and `/rom/programs/turtle` folder, making the path
 -- `.:/rom/programs:/rom/programs/turtle`.
 --

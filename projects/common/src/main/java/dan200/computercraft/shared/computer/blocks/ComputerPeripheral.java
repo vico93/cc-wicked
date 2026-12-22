@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -18,7 +19,6 @@ import org.jspecify.annotations.Nullable;
  * ## Recipes
  * <div class="recipe-container">
  *  <mc-recipe recipe="computercraft:computer_normal"></mc-recipe>
- *  <mc-recipe recipe="computercraft:computer_advanced"></mc-recipe>
  * </div>
  *
  * @cc.module computer

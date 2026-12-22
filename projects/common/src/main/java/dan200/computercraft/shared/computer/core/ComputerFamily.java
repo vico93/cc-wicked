@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -12,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 
 public enum ComputerFamily {
     NORMAL,
-    ADVANCED,
     COMMAND;
 
     /**
@@ -26,7 +26,7 @@ public enum ComputerFamily {
      */
     public boolean checkUsable(Player player) {
         return switch (this) {
-            case NORMAL, ADVANCED -> true;
+            case NORMAL -> true;
             case COMMAND -> checkCommandUsable(player);
         };
     }
@@ -41,7 +41,7 @@ public enum ComputerFamily {
      */
     public String getSaveFolder() {
         return switch (this) {
-            case NORMAL, ADVANCED -> "computer";
+            case NORMAL -> "computer";
             case COMMAND -> "command_computer";
         };
     }

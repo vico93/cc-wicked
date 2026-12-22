@@ -97,7 +97,6 @@ public final class ClientRegistry {
         registerRenderer(register, ModRegistry.BlockEntities.MONITOR_NORMAL, MonitorBlockEntityRenderer::new);
         registerRenderer(register, ModRegistry.BlockEntities.MONITOR_ADVANCED, MonitorBlockEntityRenderer::new);
         registerRenderer(register, ModRegistry.BlockEntities.TURTLE_NORMAL, TurtleBlockEntityRenderer::new);
-        registerRenderer(register, ModRegistry.BlockEntities.TURTLE_ADVANCED, TurtleBlockEntityRenderer::new);
         registerRenderer(register, ModRegistry.BlockEntities.LECTERN, CustomLecternRenderer::new);
     }
 
@@ -133,7 +132,6 @@ public final class ClientRegistry {
     private static final Identifier[] EXTRA_MODELS = {
         TurtleOverlay.ELF_MODEL,
         TurtleBlockEntityRenderer.NORMAL_TURTLE_MODEL,
-        TurtleBlockEntityRenderer.ADVANCED_TURTLE_MODEL,
         TurtleBlockEntityRenderer.COLOUR_TURTLE_MODEL,
         MissingCuboidModel.LOCATION,
     };

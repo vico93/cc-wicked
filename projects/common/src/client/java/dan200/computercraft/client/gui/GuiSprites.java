@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -22,7 +23,6 @@ public final class GuiSprites {
     public static final ButtonTextures TERMINATE = button("terminate");
 
     public static final ComputerTextures COMPUTER_NORMAL = computer("normal", true, true);
-    public static final ComputerTextures COMPUTER_ADVANCED = computer("advanced", true, true);
     public static final ComputerTextures COMPUTER_COMMAND = computer("command", false, true);
     public static final ComputerTextures COMPUTER_COLOUR = computer("colour", true, false);
 
@@ -53,7 +53,6 @@ public final class GuiSprites {
     public static ComputerTextures getComputerTextures(ComputerFamily family) {
         return switch (family) {
             case NORMAL -> COMPUTER_NORMAL;
-            case ADVANCED -> COMPUTER_ADVANCED;
             case COMMAND -> COMPUTER_COMMAND;
         };
     }

@@ -1,2 +1,2 @@
-multishell is the toplevel program on Advanced Computers which manages background tabs.
+multishell is the toplevel program on computers, robots, pocket computers and command computers which manages background tabs.
 Type "help shellapi" for information about the shell lua api.

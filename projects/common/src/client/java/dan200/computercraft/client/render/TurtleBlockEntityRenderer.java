@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -15,7 +16,6 @@ import dan200.computercraft.client.ClientRegistry;
 import dan200.computercraft.client.turtle.TurtleOverlay;
 import dan200.computercraft.client.turtle.TurtleOverlayManager;
 import dan200.computercraft.client.turtle.TurtleUpgradeModelManager;
-import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import dan200.computercraft.shared.util.Holiday;
 import net.minecraft.client.Minecraft;
@@ -39,7 +39,6 @@ import org.jspecify.annotations.Nullable;
 
 public class TurtleBlockEntityRenderer implements BlockEntityRenderer<TurtleBlockEntity, TurtleBlockEntityRenderer.State> {
     public static final Identifier NORMAL_TURTLE_MODEL = Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "block/turtle_normal");
-    public static final Identifier ADVANCED_TURTLE_MODEL = Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "block/turtle_advanced");
     public static final Identifier COLOUR_TURTLE_MODEL = Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "block/turtle_colour");
 
     private final ItemModelResolver itemModelResolver;
@@ -86,7 +85,7 @@ public class TurtleBlockEntityRenderer implements BlockEntityRenderer<TurtleBloc
         state.yaw = turtle.getRenderYaw(partialTicks);
 
         var modelLocation = state.colour == -1
-            ? (turtle.getFamily() == ComputerFamily.NORMAL ? NORMAL_TURTLE_MODEL : ADVANCED_TURTLE_MODEL)
+            ? NORMAL_TURTLE_MODEL
             : COLOUR_TURTLE_MODEL;
         state.model = ClientRegistry.getModel(modelManager, modelLocation);
 

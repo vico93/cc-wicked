@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -37,7 +38,6 @@ import java.util.Objects;
  * ## Recipes
  * <div class="recipe-container">
  *  <mc-recipe recipe="computercraft:pocket_computer_normal"></mc-recipe>
- *  <mc-recipe recipe="computercraft:pocket_computer_advanced"></mc-recipe>
  * </div>
  *
  * @cc.module pocket

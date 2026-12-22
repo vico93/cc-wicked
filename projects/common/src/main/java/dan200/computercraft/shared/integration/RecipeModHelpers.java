@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -23,8 +24,8 @@ import java.util.stream.Stream;
  * Utilities for recipe mod plugins (such as JEI).
  */
 public final class RecipeModHelpers {
-    static final List<Supplier<TurtleItem>> TURTLES = List.of(ModRegistry.Items.TURTLE_NORMAL, ModRegistry.Items.TURTLE_ADVANCED);
-    static final List<Supplier<PocketComputerItem>> POCKET_COMPUTERS = List.of(ModRegistry.Items.POCKET_COMPUTER_NORMAL, ModRegistry.Items.POCKET_COMPUTER_ADVANCED);
+    static final List<Supplier<TurtleItem>> TURTLES = List.of(ModRegistry.Items.TURTLE_NORMAL);
+    static final List<Supplier<PocketComputerItem>> POCKET_COMPUTERS = List.of(ModRegistry.Items.POCKET_COMPUTER_NORMAL);
 
     private RecipeModHelpers() {
     }
@@ -40,8 +41,7 @@ public final class RecipeModHelpers {
         if (!id.getNamespace().equals(ComputerCraftAPI.MOD_ID)) return false;
 
         var path = id.getPath();
-        return path.startsWith("turtle_normal/") || path.startsWith("turtle_advanced/")
-            || path.startsWith("pocket_normal/") || path.startsWith("pocket_advanced/");
+        return path.startsWith("turtle_normal/") || path.startsWith("pocket_normal/");
     }
 
     static <T> void forEachRegistry(HolderLookup.Provider registries, ResourceKey<Registry<T>> registry, Consumer<Holder.Reference<T>> consumer) {

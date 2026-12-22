@@ -16,6 +16,7 @@ import dan200.computercraft.api.turtle.ITurtleUpgrade
 import dan200.computercraft.api.turtle.TurtleSide
 import dan200.computercraft.api.upgrades.UpgradeHandle
 import dan200.computercraft.core.apis.PeripheralAPI
+import dan200.computercraft.core.apis.TermAPI
 import dan200.computercraft.gametest.api.*
 import dan200.computercraft.gametest.core.TestHooks
 import dan200.computercraft.impl.TurtleUpgrades
@@ -82,6 +83,7 @@ class Turtle_Test {
     @GameTest
     fun Unequip_refreshes_peripheral(helper: GameTestHelper) = helper.sequence {
         thenOnComputer {
+            assertTrue(getApi<TermAPI>().getIsColour(), "Robot should have a colour terminal")
             getApi<PeripheralAPI>().getType("right").assertArrayEquals("modem", message = "Starts with a modem")
             turtle.equipRight().await()
             getApi<PeripheralAPI>().getType("right").assertArrayEquals("drive", message = "Unequipping gives a drive")
@@ -484,7 +486,7 @@ class Turtle_Test {
     }
 
     /**
-     * Advanced turtles resist all explosions but normal ones don't.
+     * Robots resist all explosions.
      */
     @GameTest
     fun Resists_explosions(helper: GameTestHelper) = helper.sequence {
@@ -496,20 +498,20 @@ class Turtle_Test {
         }
         thenWaitUntil { helper.assertEntityNotPresent(EntityTypes.TNT) }
         thenExecute {
-            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_ADVANCED.get(), BlockPos(2, 1, 2))
-            helper.assertBlockPresent(Blocks.AIR, BlockPos(2, 1, 1))
+            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 2))
+            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 1))
         }
     }
 
     /**
-     * Turtles resist mob explosions
+     * Robots resist mob explosions.
      */
     @GameTest
     fun Resists_entity_explosions(helper: GameTestHelper) = helper.sequence {
         thenExecute { helper.getEntity(EntityTypes.CREEPER).ignite() }
         thenWaitUntil { helper.assertEntityNotPresent(EntityTypes.CREEPER) }
         thenExecute {
-            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_ADVANCED.get(), BlockPos(2, 1, 2))
+            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 2))
             helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 1))
         }
     }
@@ -560,6 +562,7 @@ class Turtle_Test {
 
         // Test refueling from slot 1 with no limit.
         thenOnComputer {
+            assertEquals(100_000, turtle.getFuelLimit())
             assertEquals(0, turtle.fuelLevel)
             turtle.refuel(Optional.empty()).await().assertArrayEquals(true)
             assertEquals(160, turtle.fuelLevel)
@@ -712,14 +715,17 @@ class Turtle_Test {
     }
 
     /**
-     * Test a turtle can be destroyed while performing an action.
+     * Test a robot survives an explosion while performing an action.
      *
      * @see [#585](https://github.com/cc-tweaked/CC-Tweaked/issues/585)
      */
     @GameTest
     fun Attack_entity_destroy(helper: GameTestHelper) = helper.sequence {
         thenStartComputer { turtle.attack(Optional.empty()) }
-        thenWaitUntil { helper.assertBlockPresent(Blocks.AIR, BlockPos(2, 1, 2)) }
+        thenWaitUntil {
+            helper.assertEntityNotPresent(EntityTypes.END_CRYSTAL)
+            helper.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 2))
+        }
     }
 
     /**
@@ -1128,17 +1134,23 @@ class Turtle_Test {
     }
 
     /**
-     * Tests a turtle can break a block that explodes, causing the turtle itself to explode.
+     * Tests a robot can break a block that explodes without being destroyed.
      *
      * @see [#585](https://github.com/cc-tweaked/CC-Tweaked/issues/585).
      */
     @GameTest
     fun Breaks_exploding_block(context: GameTestHelper) = context.sequence {
         thenOnComputer { turtle.dig(Optional.empty()) }
-        thenWaitUntil { context.assertBlockPresent(Blocks.AIR, BlockPos(2, 1, 2)) }
+        thenWaitUntil {
+            context.assertBlockPresent(Blocks.AIR, BlockPos(2, 1, 3))
+            context.assertBlockPresent(ModRegistry.Blocks.TURTLE_NORMAL.get(), BlockPos(2, 1, 2))
+        }
         thenExecute {
-            context.assertItemEntityCountIs(ModRegistry.Items.TURTLE_NORMAL.get(), 1)
-            context.assertItemEntityCountIs(Items.BONE_BLOCK, 65)
+            context.assertItemEntityCountIs(ModRegistry.Items.TURTLE_NORMAL.get(), 0)
+            context.assertContainerExactly(
+                BlockPos(2, 1, 2),
+                listOf(ItemStack(Items.BONE_BLOCK, 64), ItemStack(Items.BONE_BLOCK)),
+            )
         }
     }
 

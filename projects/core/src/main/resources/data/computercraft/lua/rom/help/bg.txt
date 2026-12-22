@@ -1,4 +1,4 @@
-bg is a program for Advanced Computers which opens a new tab in the background.
+bg is a program for computers, robots, pocket computers and command computers which opens a new tab in the background.
 
 ex:
 "bg" will open a background tab running the shell

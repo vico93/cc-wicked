@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2020 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -55,10 +56,8 @@ class LootTableProvider {
         selfDrop(add, ModRegistry.Blocks.REDSTONE_RELAY);
 
         computerDrop(add, ModRegistry.Blocks.COMPUTER_NORMAL);
-        computerDrop(add, ModRegistry.Blocks.COMPUTER_ADVANCED);
         computerDrop(add, ModRegistry.Blocks.COMPUTER_COMMAND);
         computerDrop(add, ModRegistry.Blocks.TURTLE_NORMAL);
-        computerDrop(add, ModRegistry.Blocks.TURTLE_ADVANCED);
 
         blockDrop(add, ModRegistry.Blocks.LECTERN, LootItem.lootTableItem(Items.LECTERN), ExplosionCondition.survivesExplosion());
 

@@ -4,12 +4,13 @@ module: [kind=event] mouse_click
 
 <!--
 SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+SPDX-FileCopyrightText: 2026 Vinícius Pontin
 
 SPDX-License-Identifier: MPL-2.0
 -->
 
-This event is fired when the terminal is clicked with a mouse. This event is only fired on advanced computers (including
-advanced turtles and pocket computers).
+This event is fired when the terminal is clicked with a mouse. It is available on computers, robots and pocket computers,
+including command computers.
 
 ## Return values
 1. [`string`]: The event name.

@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "key": {"#": "minecraft:stone", "N": "minecraft:note_block", "R": "#c:dusts/redstone"},
+  "key": {"#": "minecraft:iron_nugget", "N": "minecraft:note_block", "R": "#c:dusts/redstone"},
   "pattern": ["###", "#N#", "#R#"],
   "result": {"id": "computercraft:speaker"}
 }

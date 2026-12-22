@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -24,7 +25,7 @@ public final class TurtleOwnerFix extends AbstractUUIDFix {
     protected TypeRewriteRule makeRule() {
         return this.fixTypeEverywhereTyped("BlockEntityUUIDFix", getInputSchema().getType(typeReference), typed -> {
             typed = updateNamedChoice(typed, "computercraft:turtle_normal", TurtleOwnerFix::updateTurtle);
-            return updateNamedChoice(typed, "computercraft:turtle_advanced", TurtleOwnerFix::updateTurtle);
+            return typed;
         });
     }
 

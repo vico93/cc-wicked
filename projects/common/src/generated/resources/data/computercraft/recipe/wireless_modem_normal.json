@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "key": {"#": "minecraft:stone", "E": "#c:ender_pearls"},
+  "key": {"#": "minecraft:iron_nugget", "E": "minecraft:ender_pearl"},
   "pattern": ["###", "#E#", "###"],
   "result": {"id": "computercraft:wireless_modem_normal"}
 }

@@ -1,7 +1,6 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "redstone",
-  "key": {"#": "#c:ingots/gold", "G": "#c:glass_panes", "R": "minecraft:command_block"},
-  "pattern": ["###", "#R#", "#G#"],
+  "ingredients": ["minecraft:command_block", "computercraft:computer_normal"],
   "result": {"id": "computercraft:computer_command"}
 }

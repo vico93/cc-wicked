@@ -66,7 +66,7 @@ class Recipe_Test {
     fun Craft_result_has_nbt(context: GameTestHelper) = context.immediate {
         val result = context.craftItem(
             ItemStack(Items.SKELETON_SKULL),
-            ItemStack(ModRegistry.Items.COMPUTER_ADVANCED.get()),
+            ItemStack(ModRegistry.Items.COMPUTER_NORMAL.get()),
         )
 
         val profile = GameProfile(UUID.fromString("f3c8d69b-0776-4512-8434-d1b2165909eb"), "dan200")
@@ -113,8 +113,8 @@ class Recipe_Test {
             }
         }
 
-        // Speakers should be an input to 4 recipes (2xPocket, 2xTurtle).
-        checkUsage("Usage: Speaker", 4, ItemStackTemplate(ModRegistry.Items.SPEAKER.get()))
+        // Speakers should be an input to 2 recipes (one pocket computer and one robot).
+        checkUsage("Usage: Speaker", 2, ItemStackTemplate(ModRegistry.Items.SPEAKER.get()))
 
         // Check recipes which can be crafted with a turtle
         checkUsage(

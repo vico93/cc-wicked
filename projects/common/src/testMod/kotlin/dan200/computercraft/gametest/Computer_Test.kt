@@ -8,6 +8,7 @@ package dan200.computercraft.gametest
 import com.mojang.blaze3d.platform.InputConstants
 import dan200.computercraft.api.lua.Coerced
 import dan200.computercraft.client.gui.AbstractComputerScreen
+import dan200.computercraft.client.gui.widgets.TerminalWidget
 import dan200.computercraft.core.apis.RedstoneAPI
 import dan200.computercraft.core.apis.TermAPI
 import dan200.computercraft.core.computer.ComputerSide
@@ -16,6 +17,8 @@ import dan200.computercraft.shared.ModRegistry
 import dan200.computercraft.test.core.assertArrayEquals
 import dan200.computercraft.test.core.computer.getApi
 import net.minecraft.client.input.KeyEvent
+import net.minecraft.client.input.MouseButtonEvent
+import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.gametest.framework.GameTestHelper
@@ -86,6 +89,7 @@ class Computer_Test {
     @GameTest
     fun Self_output_update(context: GameTestHelper) = context.sequence {
         thenOnComputer {
+            assertTrue(getApi<TermAPI>().getIsColour(), "Computer terminal should support colour")
             getApi<RedstoneAPI>().setOutput(ComputerSide.BACK, true)
             sleep(100.milliseconds)
             assertEquals(true, getApi<RedstoneAPI>().getInput(ComputerSide.BACK), "Input should be on")
@@ -151,6 +155,7 @@ class Computer_Test {
         thenOnClient {
             val menu = getOpenMenu(ModRegistry.Menus.COMPUTER.get())
             val term = menu.terminal
+            assertTrue(term.isColour, "Computer terminal should support colour")
             assertEquals("Hello, world!", term.getLine(0).toString().trim(), "Terminal contents is synced")
             assertTrue(menu.isOn, "Computer is on")
         }
@@ -160,6 +165,20 @@ class Computer_Test {
             val key = KeyEvent(InputConstants.KEY_A, InputConstants.KEYCODE_A, 0, false)
             screen.keyPressed(key)
             screen.keyReleased(key)
+        }
+        // Click in the terminal and verify mouse input is routed to the computer.
+        thenOnClient {
+            val screen = minecraft.gui.screen() as AbstractComputerScreen<*>
+            val widget = screen.children().filterIsInstance<TerminalWidget>().single()
+            val x = widget.x + widget.width / 2.0
+            val y = widget.y + widget.height / 2.0
+            val window = minecraft.window
+            minecraft.mouseHandler.onMove(
+                window.handle(), x * window.screenWidth / window.guiScaledWidth, y * window.screenHeight / window.guiScaledHeight, 0.0, 0.0,
+            )
+            val mouse = MouseButtonEvent(x, y, MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0))
+            screen.mouseClicked(mouse, false)
+            screen.mouseReleased(mouse)
         }
         // And assert it is handled and sent back to the client
         thenIdle(2)
@@ -175,6 +194,8 @@ class Computer_Test {
                 term.getLine(2).toString().trim(),
                 "Terminal contents is synced",
             )
+            assertTrue(term.getLine(3).toString().trim().startsWith("[mouse_click, 1,"), "Mouse click is synced")
+            assertTrue(term.getLine(4).toString().trim().startsWith("[mouse_up, 1,"), "Mouse release is synced")
         }
     }
 }

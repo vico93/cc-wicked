@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:crafting_shaped",
-  "category": "redstone",
-  "key": {"#": "#c:ingots/gold", "G": "#c:glass_panes", "R": "#c:dusts/redstone"},
-  "pattern": ["###", "#R#", "#G#"],
-  "result": {"id": "computercraft:computer_advanced"}
-}

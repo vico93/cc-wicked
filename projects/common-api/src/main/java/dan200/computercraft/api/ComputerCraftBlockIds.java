@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -17,11 +18,9 @@ import net.minecraft.world.level.block.Block;
  */
 public final class ComputerCraftBlockIds {
     public static final ResourceKey<Block> COMPUTER_NORMAL = ComputerCraftBlockItemIds.COMPUTER_NORMAL.block();
-    public static final ResourceKey<Block> COMPUTER_ADVANCED = ComputerCraftBlockItemIds.COMPUTER_ADVANCED.block();
     public static final ResourceKey<Block> COMPUTER_COMMAND = ComputerCraftBlockItemIds.COMPUTER_COMMAND.block();
 
     public static final ResourceKey<Block> TURTLE_NORMAL = ComputerCraftBlockItemIds.TURTLE_NORMAL.block();
-    public static final ResourceKey<Block> TURTLE_ADVANCED = ComputerCraftBlockItemIds.TURTLE_ADVANCED.block();
 
     public static final ResourceKey<Block> CABLE = create("cable");
     public static final ResourceKey<Block> DISK_DRIVE = ComputerCraftBlockItemIds.DISK_DRIVE.block();

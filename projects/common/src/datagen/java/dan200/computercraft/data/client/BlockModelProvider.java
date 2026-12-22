@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -94,11 +95,9 @@ public class BlockModelProvider {
 
     public static void addBlockModels(BlockModelGenerators generators) {
         registerComputer(generators, ModRegistry.Blocks.COMPUTER_NORMAL.get());
-        registerComputer(generators, ModRegistry.Blocks.COMPUTER_ADVANCED.get());
         registerComputer(generators, ModRegistry.Blocks.COMPUTER_COMMAND.get());
 
         registerTurtle(generators, ModRegistry.Blocks.TURTLE_NORMAL.get());
-        registerTurtle(generators, ModRegistry.Blocks.TURTLE_ADVANCED.get());
 
         registerWirelessModem(generators, ModRegistry.Blocks.WIRELESS_MODEM_NORMAL.get());
         registerWirelessModem(generators, ModRegistry.Blocks.WIRELESS_MODEM_ADVANCED.get());

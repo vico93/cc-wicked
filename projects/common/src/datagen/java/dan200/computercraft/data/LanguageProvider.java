@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -75,7 +76,6 @@ public final class LanguageProvider implements DataProvider {
 
         // Blocks and items
         add(ModRegistry.Items.COMPUTER_NORMAL.get(), "Computer");
-        add(ModRegistry.Items.COMPUTER_ADVANCED.get(), "Advanced Computer");
         add(ModRegistry.Items.COMPUTER_COMMAND.get(), "Command Computer");
 
         add(ModRegistry.Items.DISK_DRIVE.get(), "Disk Drive");
@@ -94,10 +94,6 @@ public final class LanguageProvider implements DataProvider {
         add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded", "%s Robot");
         add(ModRegistry.Blocks.TURTLE_NORMAL.get().getDescriptionId() + ".upgraded_twice", "%s %s Robot");
 
-        add(ModRegistry.Items.TURTLE_ADVANCED.get(), "Advanced Robot");
-        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded", "Advanced %s Robot");
-        add(ModRegistry.Blocks.TURTLE_ADVANCED.get().getDescriptionId() + ".upgraded_twice", "Advanced %s %s Robot");
-
         add(ModRegistry.Items.DISK.get(), "Floppy Disk");
         add(ModRegistry.Items.TREASURE_DISK.get(), "Floppy Disk");
         add(ModRegistry.Items.PRINTED_PAGE.get(), "Printed Page");
@@ -107,9 +103,6 @@ public final class LanguageProvider implements DataProvider {
         add(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), "Pocket Computer");
         add(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get().getDescriptionId() + ".upgraded", "%s Pocket Computer");
         add(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get().getDescriptionId() + ".upgraded_twice", "%s %s Pocket Computer");
-        add(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get(), "Advanced Pocket Computer");
-        add(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get().getDescriptionId() + ".upgraded", "Advanced %s Pocket Computer");
-        add(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get().getDescriptionId() + ".upgraded_twice", "Advanced %s %s Pocket Computer");
 
         // Tags (for EMI)
         add(ComputerCraftTags.Items.COMPUTER, "Computers");
@@ -275,7 +268,6 @@ public final class LanguageProvider implements DataProvider {
         addConfigGroup(ConfigSpec.serverSpec, "turtle", "Robots");
         addConfigEntry(ConfigSpec.turtlesNeedFuel, "Enable fuel");
         addConfigEntry(ConfigSpec.turtleFuelLimit, "Robot fuel limit");
-        addConfigEntry(ConfigSpec.advancedTurtleFuelLimit, "Advanced Robot fuel limit");
         addConfigEntry(ConfigSpec.turtlesCanPush, "Robots can push entities");
 
         addConfigGroup(ConfigSpec.serverSpec, "term_sizes", "Terminal sizes");

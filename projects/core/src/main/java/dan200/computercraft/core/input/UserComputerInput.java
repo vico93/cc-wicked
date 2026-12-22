@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -13,7 +14,7 @@ import java.nio.ByteBuffer;
 
 /**
  * A {@link ComputerInput} that wraps an existing {@link ComputerInput}. This both validates any user inputs (e.g.
- * ensuring mouse presses only happen on an advanced terminal), and supports {@linkplain #releaseInputs()
+ * ensuring mouse presses only happen on a colour terminal), and supports {@linkplain #releaseInputs()
  * releasing any held inputs} (e.g. for when the computer loses focus).
  */
 public final class UserComputerInput implements ComputerInput {

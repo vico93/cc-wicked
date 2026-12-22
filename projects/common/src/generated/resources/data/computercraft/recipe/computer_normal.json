@@ -1,7 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
-  "key": {"#": "minecraft:stone", "G": "#c:glass_panes", "R": "#c:dusts/redstone"},
-  "pattern": ["###", "#R#", "#G#"],
+  "key": {
+    "G": "#c:glass_panes",
+    "Q": "minecraft:quartz",
+    "R": "#c:dusts/redstone",
+    "c": "minecraft:copper_ingot",
+    "g": "#c:ingots/gold",
+    "i": "#c:ingots/iron"
+  },
+  "pattern": ["iQi", "cRc", "gGg"],
   "result": {"id": "computercraft:computer_normal"}
 }

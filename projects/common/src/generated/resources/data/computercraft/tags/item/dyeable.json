@@ -1,8 +1,1 @@
-{
-  "values": [
-    "#computercraft:turtle",
-    "computercraft:disk",
-    "computercraft:pocket_computer_normal",
-    "computercraft:pocket_computer_advanced"
-  ]
-}
+{"values": ["#computercraft:turtle", "computercraft:disk", "computercraft:pocket_computer_normal"]}

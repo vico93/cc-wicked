@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -67,9 +68,7 @@ class TagProvider {
         // Make all blocks aside from command computer mineable.
         tags.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
             ComputerCraftBlockIds.COMPUTER_NORMAL,
-            ComputerCraftBlockIds.COMPUTER_ADVANCED,
             ComputerCraftBlockIds.TURTLE_NORMAL,
-            ComputerCraftBlockIds.TURTLE_ADVANCED,
             ComputerCraftBlockIds.SPEAKER,
             ComputerCraftBlockIds.DISK_DRIVE,
             ComputerCraftBlockIds.PRINTER,
@@ -97,15 +96,21 @@ class TagProvider {
         itemAndBlockTags(i -> tags.tag(i.item()));
         tags.tag(ComputerCraftTags.Items.WIRED_MODEM).add(ComputerCraftItemIds.WIRED_MODEM, item(ModRegistry.Items.WIRED_MODEM_FULL));
         tags.tag(ComputerCraftTags.Items.DISKS).add(ComputerCraftItemIds.DISK, item(ModRegistry.Items.TREASURE_DISK));
-        tags.tag(ComputerCraftTags.Items.POCKET_COMPUTERS).add(ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, item(ModRegistry.Items.POCKET_COMPUTER_ADVANCED));
+        tags.tag(ComputerCraftTags.Items.POCKET_COMPUTERS).add(ComputerCraftItemIds.POCKET_COMPUTER_NORMAL);
+
+        tags.tag(ComputerCraftTags.Items.ROBOT_CONTAINERS)
+            .add(BlockItemIds.CHEST)
+            .add(BlockItemIds.TRAPPED_CHEST)
+            .add(BlockItemIds.BARREL)
+            .addTag(ItemTags.SHULKER_BOXES)
+            .addTag(TagKey.create(Registries.ITEM, net.minecraft.resources.Identifier.withDefaultNamespace("copper_chests")));
 
         tags.tag(ComputerCraftTags.Items.DYEABLE)
             .addTag(ComputerCraftTags.Items.TURTLE)
-            .add(ComputerCraftItemIds.DISK, ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, item(ModRegistry.Items.POCKET_COMPUTER_ADVANCED));
+            .add(ComputerCraftItemIds.DISK, ComputerCraftItemIds.POCKET_COMPUTER_NORMAL);
 
         tags.tag(ItemTags.PIGLIN_LOVED).add(
-            ComputerCraftItemIds.COMPUTER_ADVANCED, ComputerCraftItemIds.TURTLE_ADVANCED,
-            ComputerCraftItemIds.WIRELESS_MODEM_ADVANCED, ComputerCraftItemIds.POCKET_COMPUTER_ADVANCED,
+            ComputerCraftItemIds.WIRELESS_MODEM_ADVANCED,
             ComputerCraftItemIds.MONITOR_ADVANCED
         );
 
@@ -122,12 +127,10 @@ class TagProvider {
     private static void itemAndBlockTags(BlockItemTagConsumer tags) {
         tags.tag(ComputerCraftTags.BlockItems.COMPUTER).add(
             ComputerCraftBlockItemIds.COMPUTER_NORMAL,
-            ComputerCraftBlockItemIds.COMPUTER_ADVANCED,
             ComputerCraftBlockItemIds.COMPUTER_COMMAND
         );
         tags.tag(ComputerCraftTags.BlockItems.TURTLE).add(
-            ComputerCraftBlockItemIds.TURTLE_NORMAL,
-            ComputerCraftBlockItemIds.TURTLE_ADVANCED
+            ComputerCraftBlockItemIds.TURTLE_NORMAL
         );
         tags.tag(ComputerCraftTags.BlockItems.MONITOR).add(
             ComputerCraftBlockItemIds.MONITOR_NORMAL,

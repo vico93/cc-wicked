@@ -1,9 +1,7 @@
 {
   "values": [
     "computercraft:computer_normal",
-    "computercraft:computer_advanced",
     "computercraft:turtle_normal",
-    "computercraft:turtle_advanced",
     "computercraft:speaker",
     "computercraft:disk_drive",
     "computercraft:printer",

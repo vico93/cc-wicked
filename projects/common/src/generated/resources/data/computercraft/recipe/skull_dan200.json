@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shapeless",
-  "ingredients": ["#minecraft:skulls", "computercraft:computer_advanced"],
+  "ingredients": ["#minecraft:skulls", "computercraft:computer_normal"],
   "result": {
     "components": {"minecraft:profile": {"id": [-204941669, 125191442, -2076913230, 374933995], "name": "dan200"}},
     "id": "minecraft:player_head"

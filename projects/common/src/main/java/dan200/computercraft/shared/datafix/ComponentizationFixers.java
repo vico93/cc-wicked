@@ -44,11 +44,10 @@ public class ComponentizationFixers {
     public static final int SCHEMA_VERSION = DataFixUtils.makeKey(3818, 5);
 
     private static final String TURTLE_NORMAL = "computercraft:turtle_normal";
-    private static final String TURTLE_ADVANCED = "computercraft:turtle_advanced";
 
-    private static final Set<String> COMPUTER = Set.of("computercraft:computer_normal", "computercraft:computer_advanced");
-    private static final Set<String> TURTLES = Set.of(TURTLE_NORMAL, TURTLE_ADVANCED);
-    private static final Set<String> POCKET_COMPUTERS = Set.of("computercraft:pocket_computer_normal", "computercraft:pocket_computer_advanced");
+    private static final Set<String> COMPUTER = Set.of("computercraft:computer_normal");
+    private static final Set<String> TURTLES = Set.of(TURTLE_NORMAL);
+    private static final Set<String> POCKET_COMPUTERS = Set.of("computercraft:pocket_computer_normal");
 
     private static final Set<String> ALL_COMPUTERS = Stream.of(COMPUTER, TURTLES, POCKET_COMPUTERS).flatMap(Set::stream).collect(Collectors.toUnmodifiableSet());
 
@@ -168,7 +167,7 @@ public class ComponentizationFixers {
      * @return A function that fixes block entities.
      */
     public static Function<Typed<?>, Typed<?>> makeBlockEntityRewrites(Schema input, Schema output) {
-        return fixTurtleBlockEntity(input, output, TURTLE_NORMAL).compose(fixTurtleBlockEntity(input, output, TURTLE_ADVANCED));
+        return fixTurtleBlockEntity(input, output, TURTLE_NORMAL);
     }
 
     @SuppressWarnings("NullAway") // FIXME: I don't quite understand what's going on here.

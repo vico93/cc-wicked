@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2017 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -11,9 +12,7 @@ import dan200.computercraft.client.pocket.ClientPocketComputers;
 import dan200.computercraft.client.render.text.FixedWidthFontRenderer;
 import dan200.computercraft.core.util.Colour;
 import dan200.computercraft.shared.ModRegistry;
-import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.config.Config;
-import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -79,11 +78,9 @@ public final class PocketItemRenderer extends ItemMapLikeRenderer {
         transform.translate(-0.5 * width, -0.5 * height, 0);
 
         // Render the main frame
-        var item = (PocketComputerItem) stack.getItem();
-        var family = item.getFamily();
         var frameColour = DyedItemColor.getOrDefault(stack, -1);
 
-        renderFrame(transform, collector, family, frameColour, light, width, height);
+        renderFrame(transform, collector, frameColour, light, width, height);
 
         // Render the light
         var lightColour = computer == null || computer.getLightState() == -1 ? Colour.BLACK.getHex() : computer.getLightState();
@@ -99,8 +96,8 @@ public final class PocketItemRenderer extends ItemMapLikeRenderer {
         transform.popPose();
     }
 
-    private static void renderFrame(PoseStack transform, SubmitNodeCollector submit, ComputerFamily family, int colour, int light, int width, int height) {
-        var textures = colour != -1 ? GuiSprites.COMPUTER_COLOUR : GuiSprites.getComputerTextures(family);
+    private static void renderFrame(PoseStack transform, SubmitNodeCollector submit, int colour, int light, int width, int height) {
+        var textures = colour != -1 ? GuiSprites.COMPUTER_COLOUR : GuiSprites.COMPUTER_NORMAL;
         var spriteRenderer = new SpriteRenderer(transform, submit, 0, light, colour);
         renderBorder(spriteRenderer, textures, width, height);
     }

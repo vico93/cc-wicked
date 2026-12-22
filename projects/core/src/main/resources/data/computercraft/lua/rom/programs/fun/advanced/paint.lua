@@ -1,4 +1,5 @@
 -- SPDX-FileCopyrightText: 2017 Daniel Ratcliffe
+-- SPDX-FileCopyrightText: 2026 Vinícius Pontin
 --
 -- SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -32,7 +33,7 @@ local fMessage = "Press Ctrl or click here to access menu"
 
 -- Determine if we can even run this
 if not term.isColour() then
-    print("Requires an Advanced Computer")
+    print("Requires a colour terminal")
     return
 end
 

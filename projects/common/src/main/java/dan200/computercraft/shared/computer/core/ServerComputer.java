@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -64,7 +65,8 @@ public class ServerComputer implements ComputerEnvironment {
         this.family = properties.family;
 
         var context = ServerContext.get(level.getServer());
-        terminal = new NetworkedTerminal(properties.terminalWidth, properties.terminalHeight, family != ComputerFamily.NORMAL, this::markTerminalChanged);
+        // Every computer family now has a colour terminal; command computers already supported this.
+        terminal = new NetworkedTerminal(properties.terminalWidth, properties.terminalHeight, true, this::markTerminalChanged);
         metrics = context.metrics().createMetricObserver(this);
 
         storageCapacity = properties.storageCapacity;

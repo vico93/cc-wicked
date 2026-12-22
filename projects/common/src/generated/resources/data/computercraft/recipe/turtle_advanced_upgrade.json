@@ -1,8 +1,0 @@
-{
-  "type": "computercraft:transform_shaped",
-  "category": "redstone",
-  "function": [{"type": "computercraft:copy_components", "from": "computercraft:turtle_normal"}],
-  "key": {"#": "#c:ingots/gold", "B": "#c:storage_blocks/gold", "C": "computercraft:turtle_normal"},
-  "pattern": ["###", "#C#", " B "],
-  "result": {"id": "computercraft:turtle_advanced"}
-}

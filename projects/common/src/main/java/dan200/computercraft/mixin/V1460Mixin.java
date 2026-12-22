@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -40,7 +41,6 @@ abstract class V1460Mixin {
 
         // Basic inventories
         registerTurtle(schema, map, "computercraft:turtle_normal");
-        registerTurtle(schema, map, "computercraft:turtle_advanced");
         registerInventory(schema, map, "computercraft:printer");
 
         // Disk drives contain a single item

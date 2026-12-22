@@ -1,14 +1,12 @@
 {
   "itemNames": {
     "computercraft:cable": "Networking Cable",
-    "computercraft:computer_advanced": "Advanced Computer",
     "computercraft:computer_command": "Command Computer",
     "computercraft:computer_normal": "Computer",
     "computercraft:disk": "Floppy Disk",
     "computercraft:disk_drive": "Disk Drive",
     "computercraft:monitor_advanced": "Advanced Monitor",
     "computercraft:monitor_normal": "Monitor",
-    "computercraft:pocket_computer_advanced": "Advanced Pocket Computer",
     "computercraft:pocket_computer_normal": "Pocket Computer",
     "computercraft:printed_book": "Printed Book",
     "computercraft:printed_page": "Printed Page",
@@ -17,8 +15,7 @@
     "computercraft:redstone_relay": "Redstone Relay",
     "computercraft:speaker": "Speaker",
     "computercraft:treasure_disk": "Floppy Disk",
-    "computercraft:turtle_advanced": "Advanced Turtle",
-    "computercraft:turtle_normal": "Turtle",
+    "computercraft:turtle_normal": "Robot",
     "computercraft:wired_modem": "Wired Modem",
     "computercraft:wired_modem_full": "Wired Modem",
     "computercraft:wireless_modem_advanced": "Ender Modem",
@@ -28,16 +25,21 @@
     "minecraft:brown_dye": "Brown Dye",
     "minecraft:chest": "Chest",
     "minecraft:command_block": "Command Block",
+    "minecraft:copper_ingot": "Copper Ingot",
+    "minecraft:copper_nugget": "Copper Nugget",
     "minecraft:cyan_dye": "Cyan Dye",
     "minecraft:ender_eye": "Eye of Ender",
     "minecraft:ender_pearl": "Ender Pearl",
     "minecraft:glass_pane": "Glass Pane",
     "minecraft:gold_block": "Block of Gold",
     "minecraft:gold_ingot": "Gold Ingot",
+    "minecraft:gold_nugget": "Gold Nugget",
     "minecraft:golden_apple": "Golden Apple",
     "minecraft:gray_dye": "Gray Dye",
     "minecraft:green_dye": "Green Dye",
     "minecraft:iron_ingot": "Iron Ingot",
+    "minecraft:iron_nugget": "Iron Nugget",
+    "minecraft:jukebox": "Jukebox",
     "minecraft:leather": "Leather",
     "minecraft:light_blue_dye": "Light Blue Dye",
     "minecraft:light_gray_dye": "Light Gray Dye",
@@ -47,6 +49,7 @@
     "minecraft:orange_dye": "Orange Dye",
     "minecraft:pink_dye": "Pink Dye",
     "minecraft:purple_dye": "Purple Dye",
+    "minecraft:quartz": "Quartz",
     "minecraft:red_dye": "Red Dye",
     "minecraft:redstone": "Redstone Dust",
     "minecraft:stick": "Stick",
@@ -71,77 +74,47 @@
       "output": "computercraft:cable",
       "count": 6
     },
-    "computercraft:computer_advanced": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:redstone"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:glass_pane"],
-        ["minecraft:gold_ingot"]
-      ],
-      "output": "computercraft:computer_advanced",
-      "count": 1
-    },
-    "computercraft:computer_advanced_upgrade": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["computercraft:computer_normal"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        null,
-        ["minecraft:gold_ingot"]
-      ],
-      "output": "computercraft:computer_advanced",
-      "count": 1
-    },
     "computercraft:computer_command": {
       "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
         ["minecraft:command_block"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:glass_pane"],
-        ["minecraft:gold_ingot"]
+        ["computercraft:computer_normal"],
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
       ],
       "output": "computercraft:computer_command",
       "count": 1
     },
     "computercraft:computer_normal": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:quartz"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:copper_ingot"],
         ["minecraft:redstone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:copper_ingot"],
+        ["minecraft:gold_ingot"],
         ["minecraft:glass_pane"],
-        ["minecraft:stone"]
+        ["minecraft:gold_ingot"]
       ],
       "output": "computercraft:computer_normal",
       "count": 1
     },
     "computercraft:disk_drive": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:jukebox"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:redstone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:redstone"],
-        ["minecraft:stone"]
+        ["minecraft:iron_nugget"]
       ],
       "output": "computercraft:disk_drive",
       "count": 1
@@ -163,60 +136,30 @@
     },
     "computercraft:monitor_normal": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
         ["minecraft:glass_pane"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"]
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"]
       ],
       "output": "computercraft:monitor_normal",
       "count": 1
     },
-    "computercraft:pocket_computer_advanced": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:golden_apple"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:glass_pane"],
-        ["minecraft:gold_ingot"]
-      ],
-      "output": "computercraft:pocket_computer_advanced",
-      "count": 1
-    },
-    "computercraft:pocket_computer_advanced_upgrade": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["computercraft:pocket_computer_normal"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        null,
-        ["minecraft:gold_ingot"]
-      ],
-      "output": "computercraft:pocket_computer_advanced",
-      "count": 1
-    },
     "computercraft:pocket_computer_normal": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:golden_apple"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:quartz"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:copper_nugget"],
+        ["minecraft:redstone"],
+        ["minecraft:copper_nugget"],
+        ["minecraft:gold_nugget"],
         ["minecraft:glass_pane"],
-        ["minecraft:stone"]
+        ["minecraft:gold_nugget"]
       ],
       "output": "computercraft:pocket_computer_normal",
       "count": 1
@@ -253,13 +196,13 @@
     },
     "computercraft:printer": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
         ["minecraft:redstone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_ingot"],
+        ["minecraft:iron_ingot"],
         [
           "minecraft:black_dye",
           "minecraft:blue_dye",
@@ -278,7 +221,7 @@
           "minecraft:white_dye",
           "minecraft:yellow_dye"
         ],
-        ["minecraft:stone"]
+        ["minecraft:iron_ingot"]
       ],
       "output": "computercraft:printer",
       "count": 1
@@ -300,90 +243,30 @@
     },
     "computercraft:speaker": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:note_block"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:redstone"],
-        ["minecraft:stone"]
+        ["minecraft:iron_nugget"]
       ],
       "output": "computercraft:speaker",
       "count": 1
     },
-    "computercraft:turtle_advanced": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["computercraft:computer_advanced"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:chest"],
-        ["minecraft:gold_ingot"]
-      ],
-      "output": "computercraft:turtle_advanced",
-      "count": 1
-    },
-    "computercraft:turtle_advanced_overlays/turtle_rainbow_overlay": {
-      "inputs": [
-        ["minecraft:red_dye"],
-        ["minecraft:orange_dye"],
-        ["minecraft:yellow_dye"],
-        ["minecraft:green_dye"],
-        ["minecraft:blue_dye"],
-        ["minecraft:purple_dye"],
-        ["minecraft:stick"],
-        ["computercraft:turtle_advanced"],
-        null
-      ],
-      "output": "computercraft:turtle_advanced",
-      "count": 1
-    },
-    "computercraft:turtle_advanced_overlays/turtle_trans_overlay": {
-      "inputs": [
-        ["minecraft:light_blue_dye"],
-        ["minecraft:pink_dye"],
-        ["minecraft:white_dye"],
-        ["minecraft:stick"],
-        ["computercraft:turtle_advanced"],
-        null,
-        null,
-        null,
-        null
-      ],
-      "output": "computercraft:turtle_advanced",
-      "count": 1
-    },
-    "computercraft:turtle_advanced_upgrade": {
-      "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["computercraft:turtle_normal"],
-        ["minecraft:gold_ingot"],
-        null,
-        ["minecraft:gold_block"],
-        null
-      ],
-      "output": "computercraft:turtle_advanced",
-      "count": 1
-    },
     "computercraft:turtle_normal": {
       "inputs": [
-        ["minecraft:iron_ingot"],
-        ["minecraft:iron_ingot"],
-        ["minecraft:iron_ingot"],
-        ["minecraft:iron_ingot"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["computercraft:computer_normal"],
-        ["minecraft:iron_ingot"],
-        ["minecraft:iron_ingot"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:chest"],
-        ["minecraft:iron_ingot"]
+        ["minecraft:iron_nugget"]
       ],
       "output": "computercraft:turtle_normal",
       "count": 1
@@ -420,15 +303,15 @@
     },
     "computercraft:wired_modem": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:redstone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"]
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"]
       ],
       "output": "computercraft:wired_modem",
       "count": 1
@@ -445,30 +328,30 @@
     },
     "computercraft:wireless_modem_advanced": {
       "inputs": [
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"],
         ["minecraft:ender_eye"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"],
-        ["minecraft:gold_ingot"]
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"],
+        ["minecraft:gold_nugget"]
       ],
       "output": "computercraft:wireless_modem_advanced",
       "count": 1
     },
     "computercraft:wireless_modem_normal": {
       "inputs": [
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
         ["minecraft:ender_pearl"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"],
-        ["minecraft:stone"]
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"],
+        ["minecraft:iron_nugget"]
       ],
       "output": "computercraft:wireless_modem_normal",
       "count": 1

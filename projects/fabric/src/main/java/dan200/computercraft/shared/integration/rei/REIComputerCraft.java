@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -28,7 +29,7 @@ public class REIComputerCraft implements REICommonPlugin {
             if (right != null) hash = hash * 31 + right.getUpgradeHolder().key().identifier().hashCode();
 
             return hash;
-        }, ModRegistry.Items.TURTLE_NORMAL.get(), ModRegistry.Items.TURTLE_ADVANCED.get());
+        }, ModRegistry.Items.TURTLE_NORMAL.get());
 
         registry.register((context, stack) -> {
             long hash = 1;
@@ -39,7 +40,7 @@ public class REIComputerCraft implements REICommonPlugin {
             if (back != null) hash = hash * 31 + back.getUpgradeHolder().key().identifier().hashCode();
 
             return hash;
-        }, ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get());
+        }, ModRegistry.Items.POCKET_COMPUTER_NORMAL.get());
 
         registry.register((context, stack) -> DyedItemColor.getOrDefault(stack, -1), ModRegistry.Items.DISK.get());
     }

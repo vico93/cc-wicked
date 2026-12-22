@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2023 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -73,7 +74,6 @@ class ComputerSelectorTest {
     public void Complete_selector_family() {
         assertThat(suggest("@c[family="), containsInAnyOrder(
             new Suggestion(StringRange.at(10), "normal"),
-            new Suggestion(StringRange.at(10), "advanced"),
             new Suggestion(StringRange.at(10), "command")
         ));
         assertThat(suggest("@c[family=n"), contains(

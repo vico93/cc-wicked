@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2022 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -25,9 +26,7 @@ public class REIComputerCraftClient implements REIClientPlugin {
     @Override
     public void registerCollapsibleEntries(CollapsibleEntryRegistry registry) {
         addCollapsableGroup(registry, ModRegistry.Items.TURTLE_NORMAL);
-        addCollapsableGroup(registry, ModRegistry.Items.TURTLE_ADVANCED);
         addCollapsableGroup(registry, ModRegistry.Items.POCKET_COMPUTER_NORMAL);
-        addCollapsableGroup(registry, ModRegistry.Items.POCKET_COMPUTER_ADVANCED);
     }
 
     private static void addCollapsableGroup(CollapsibleEntryRegistry registry, RegistryEntry<? extends Item> holder) {

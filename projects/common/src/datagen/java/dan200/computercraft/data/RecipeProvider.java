@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2020 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -63,8 +64,13 @@ import java.util.function.Consumer;
 import static dan200.computercraft.api.ComputerCraftTags.Items.COMPUTER;
 import static dan200.computercraft.api.ComputerCraftTags.Items.WIRED_MODEM;
 import static net.minecraft.advancements.triggers.InventoryChangeTrigger.TriggerInstance.hasItems;
+import dan200.computercraft.api.ComputerCraftTags;
 
 final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
+    private static final TagKey<Item> GOLD_NUGGETS = TagKey.create(
+        Registries.ITEM, Identifier.fromNamespaceAndPath("c", "nuggets/gold")
+    );
+
     private final RecipeIngredients ingredients;
     private final HolderGetter<Item> items;
 
@@ -107,7 +113,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
     }
 
     private static List<TurtleItem> turtleItems() {
-        return List.of(ModRegistry.Items.TURTLE_NORMAL.get(), ModRegistry.Items.TURTLE_ADVANCED.get());
+        return List.of(ModRegistry.Items.TURTLE_NORMAL.get());
     }
 
     /**
@@ -138,7 +144,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
     }
 
     private static List<PocketComputerItem> pocketComputerItems() {
-        return List.of(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get());
+        return List.of(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get());
     }
 
     /**
@@ -223,83 +229,41 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .save(output);
 
         shaped(RecipeCategory.REDSTONE, ModRegistry.Items.COMPUTER_NORMAL.get())
-            .pattern("###")
-            .pattern("#R#")
-            .pattern("#G#")
-            .define('#', Items.STONE)
+            .pattern("iQi")
+            .pattern("cRc")
+            .pattern("gGg")
+            .define('i', ingredients.ironIngot())
+            .define('Q', Items.QUARTZ)
+            .define('c', Items.COPPER_INGOT)
             .define('R', ingredients.redstone())
+            .define('g', ingredients.goldIngot())
             .define('G', ingredients.glassPane())
             .unlockedBy("has_redstone", has(ingredients.redstone()))
             .save(output);
 
-        shaped(RecipeCategory.REDSTONE, ModRegistry.Items.COMPUTER_ADVANCED.get())
-            .pattern("###")
-            .pattern("#R#")
-            .pattern("#G#")
-            .define('#', ingredients.goldIngot())
-            .define('R', ingredients.redstone())
-            .define('G', ingredients.glassPane())
-            .unlockedBy("has_components", inventoryTrigger(itemPredicate(ingredients.redstone()), itemPredicate(ingredients.goldIngot())))
-            .save(output);
-
-        customShaped(RecipeCategory.REDSTONE, ModRegistry.Items.COMPUTER_ADVANCED.get())
-            .pattern("###")
-            .pattern("#C#")
-            .pattern("# #")
-            .define('#', ingredients.goldIngot())
-            .define('C', ModRegistry.Items.COMPUTER_NORMAL.get())
-            .unlockedBy("has_components", inventoryTrigger(itemPredicate(ModRegistry.Items.COMPUTER_NORMAL.get()), itemPredicate(ingredients.goldIngot())))
-            .build(x -> new TransformShapedRecipe(x, List.of(new CopyComponents(ModRegistry.Items.COMPUTER_NORMAL.get()))))
-            .save(output, Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "computer_advanced_upgrade"));
-
-        shaped(RecipeCategory.REDSTONE, ModRegistry.Items.COMPUTER_COMMAND.get())
-            .pattern("###")
-            .pattern("#R#")
-            .pattern("#G#")
-            .define('#', ingredients.goldIngot())
-            .define('R', Items.COMMAND_BLOCK)
-            .define('G', ingredients.glassPane())
+        customShapeless(RecipeCategory.REDSTONE, ModRegistry.Items.COMPUTER_COMMAND.get())
+            .requires(Items.COMMAND_BLOCK)
+            .requires(ModRegistry.Items.COMPUTER_NORMAL.get())
             .unlockedBy("has_components", has(Items.COMMAND_BLOCK))
-            .save(output);
+            .build().save(output);
 
         customShaped(RecipeCategory.REDSTONE, ModRegistry.Items.TURTLE_NORMAL.get())
             .pattern("###")
-            .pattern("#C#")
             .pattern("#I#")
-            .define('#', ingredients.ironIngot())
-            .define('C', ModRegistry.Items.COMPUTER_NORMAL.get())
-            .define('I', ingredients.woodenChest())
+            .pattern("#C#")
+            .define('#', Items.IRON_NUGGET)
+            .define('I', ModRegistry.Items.COMPUTER_NORMAL.get())
+            .define('C', ComputerCraftTags.Items.ROBOT_CONTAINERS)
             .unlockedBy("has_computer", has(ModRegistry.Items.COMPUTER_NORMAL.get()))
             .build(x -> new TransformShapedRecipe(x, List.of(new CopyComponents(ModRegistry.Items.COMPUTER_NORMAL.get()))))
             .save(output);
 
-        customShaped(RecipeCategory.REDSTONE, ModRegistry.Items.TURTLE_ADVANCED.get())
-            .pattern("###")
-            .pattern("#C#")
-            .pattern("#I#")
-            .define('#', ingredients.goldIngot())
-            .define('C', ModRegistry.Items.COMPUTER_ADVANCED.get())
-            .define('I', ingredients.woodenChest())
-            .unlockedBy("has_computer", has(ModRegistry.Items.COMPUTER_NORMAL.get()))
-            .build(x -> new TransformShapedRecipe(x, List.of(new CopyComponents(ModRegistry.Items.COMPUTER_ADVANCED.get()))))
-            .save(output);
-
-        customShaped(RecipeCategory.REDSTONE, ModRegistry.Items.TURTLE_ADVANCED.get())
-            .pattern("###")
-            .pattern("#C#")
-            .pattern(" B ")
-            .define('#', ingredients.goldIngot())
-            .define('C', ModRegistry.Items.TURTLE_NORMAL.get())
-            .define('B', ingredients.goldBlock())
-            .unlockedBy("has_components", inventoryTrigger(itemPredicate(ModRegistry.Items.TURTLE_NORMAL.get()), itemPredicate(ingredients.goldIngot())))
-            .build(x -> new TransformShapedRecipe(x, List.of(new CopyComponents(ModRegistry.Items.TURTLE_NORMAL.get()))))
-            .save(output, Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "turtle_advanced_upgrade"));
-
         shaped(RecipeCategory.REDSTONE, ModRegistry.Items.DISK_DRIVE.get())
             .pattern("###")
+            .pattern("#N#")
             .pattern("#R#")
-            .pattern("#R#")
-            .define('#', Items.STONE)
+            .define('#', Items.IRON_NUGGET)
+            .define('N', Items.JUKEBOX)
             .define('R', ingredients.redstone())
             .unlockedBy("has_computer", has(COMPUTER))
             .save(output);
@@ -308,7 +272,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .pattern("###")
             .pattern("#G#")
             .pattern("###")
-            .define('#', Items.STONE)
+            .define('#', Items.IRON_INGOT)
             .define('G', ingredients.glassPane())
             .unlockedBy("has_computer", has(COMPUTER))
             .save(output);
@@ -323,42 +287,23 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .save(output);
 
         shaped(RecipeCategory.REDSTONE, ModRegistry.Items.POCKET_COMPUTER_NORMAL.get())
-            .pattern("###")
-            .pattern("#A#")
-            .pattern("#G#")
-            .define('#', Items.STONE)
-            .define('A', Items.GOLDEN_APPLE)
+            .pattern("iQi")
+            .pattern("cRc")
+            .pattern("gGg")
+            .define('i', Items.IRON_NUGGET)
+            .define('Q', Items.QUARTZ)
+            .define('c', Items.COPPER_NUGGET)
+            .define('R', ingredients.redstone())
+            .define('g', Items.GOLD_NUGGET)
             .define('G', ingredients.glassPane())
             .unlockedBy("has_computer", has(COMPUTER))
-            .unlockedBy("has_apple", has(Items.GOLDEN_APPLE))
             .save(output);
-
-        shaped(RecipeCategory.REDSTONE, ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
-            .pattern("###")
-            .pattern("#A#")
-            .pattern("#G#")
-            .define('#', ingredients.goldIngot())
-            .define('A', Items.GOLDEN_APPLE)
-            .define('G', ingredients.glassPane())
-            .unlockedBy("has_computer", has(COMPUTER))
-            .unlockedBy("has_apple", has(Items.GOLDEN_APPLE))
-            .save(output);
-
-        customShaped(RecipeCategory.REDSTONE, ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
-            .pattern("###")
-            .pattern("#C#")
-            .pattern("# #")
-            .define('#', ingredients.goldIngot())
-            .define('C', ModRegistry.Items.POCKET_COMPUTER_NORMAL.get())
-            .unlockedBy("has_components", inventoryTrigger(itemPredicate(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get()), itemPredicate(ingredients.goldIngot())))
-            .build(x -> new TransformShapedRecipe(x, List.of(new CopyComponents(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get()))))
-            .save(output, Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_advanced_upgrade"));
 
         shaped(RecipeCategory.REDSTONE, ModRegistry.Items.PRINTER.get())
             .pattern("###")
             .pattern("#R#")
             .pattern("#D#")
-            .define('#', Items.STONE)
+            .define('#', Items.IRON_INGOT)
             .define('R', ingredients.redstone())
             .define('D', ingredients.dye())
             .unlockedBy("has_computer", has(COMPUTER))
@@ -368,7 +313,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .pattern("###")
             .pattern("#N#")
             .pattern("#R#")
-            .define('#', Items.STONE)
+            .define('#', Items.IRON_NUGGET)
             .define('N', Items.NOTE_BLOCK)
             .define('R', ingredients.redstone())
             .unlockedBy("has_computer", has(COMPUTER))
@@ -378,7 +323,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .pattern("###")
             .pattern("#R#")
             .pattern("###")
-            .define('#', Items.STONE)
+            .define('#', Items.IRON_NUGGET)
             .define('R', ingredients.redstone())
             .unlockedBy("has_computer", has(COMPUTER))
             .unlockedBy("has_cable", has(ModRegistry.Items.CABLE.get()))
@@ -391,8 +336,8 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .pattern("###")
             .pattern("#E#")
             .pattern("###")
-            .define('#', Items.STONE)
-            .define('E', ingredients.enderPearl())
+            .define('#', Items.IRON_NUGGET)
+            .define('E', Items.ENDER_PEARL)
             .unlockedBy("has_computer", has(COMPUTER))
             .save(output);
 
@@ -400,7 +345,7 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
             .pattern("###")
             .pattern("#E#")
             .pattern("###")
-            .define('#', ingredients.goldIngot())
+            .define('#', GOLD_NUGGETS)
             .define('E', Items.ENDER_EYE)
             .unlockedBy("has_computer", has(COMPUTER))
             .unlockedBy("has_wireless", has(ModRegistry.Items.WIRELESS_MODEM_NORMAL.get()))
@@ -415,8 +360,8 @@ final class RecipeProvider extends net.minecraft.data.recipes.RecipeProvider {
 
         customShapeless(RecipeCategory.DECORATIONS, playerHead("dan200", "f3c8d69b-0776-4512-8434-d1b2165909eb"))
             .requires(ItemTags.SKULLS)
-            .requires(ModRegistry.Items.COMPUTER_ADVANCED.get())
-            .unlockedBy("has_computer", has(ModRegistry.Items.COMPUTER_ADVANCED.get()))
+            .requires(ModRegistry.Items.COMPUTER_NORMAL.get())
+            .unlockedBy("has_computer", has(ModRegistry.Items.COMPUTER_NORMAL.get()))
             .build()
             .save(output, Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "skull_dan200"));
 

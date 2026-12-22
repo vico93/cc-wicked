@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2026 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -17,14 +18,11 @@ import net.minecraft.world.item.Item;
  */
 public final class ComputerCraftItemIds {
     public static final ResourceKey<Item> COMPUTER_NORMAL = ComputerCraftBlockItemIds.COMPUTER_NORMAL.item();
-    public static final ResourceKey<Item> COMPUTER_ADVANCED = ComputerCraftBlockItemIds.COMPUTER_ADVANCED.item();
     public static final ResourceKey<Item> COMPUTER_COMMAND = ComputerCraftBlockItemIds.COMPUTER_COMMAND.item();
 
     public static final ResourceKey<Item> TURTLE_NORMAL = ComputerCraftBlockItemIds.TURTLE_NORMAL.item();
-    public static final ResourceKey<Item> TURTLE_ADVANCED = ComputerCraftBlockItemIds.TURTLE_ADVANCED.item();
 
     public static final ResourceKey<Item> POCKET_COMPUTER_NORMAL = create("pocket_computer_normal");
-    public static final ResourceKey<Item> POCKET_COMPUTER_ADVANCED = create("pocket_computer_advanced");
 
     public static final ResourceKey<Item> DISK = create("disk");
     public static final ResourceKey<Item> TREASURE_DISK = create("treasure_disk");

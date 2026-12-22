@@ -1,4 +1,5 @@
 -- SPDX-FileCopyrightText: 2017 Daniel Ratcliffe
+-- SPDX-FileCopyrightText: 2026 Vinícius Pontin
 --
 -- SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -6,14 +7,14 @@
 [`term`] and [`redstone`].
 
 This is useful in conjunction with [Bundled Cables][`redstone.setBundledOutput`]
-from mods like Project Red, and [colors on Advanced Computers and Advanced
+from mods like Project Red, and [colors on computers and Advanced
 Monitors][`term.setTextColour`].
 
 For the non-American English version just replace [`colors`] with [`colours`].
 This alternative API is exactly the same, except the colours use British English
 (e.g. [`colors.gray`] is spelt [`colours.grey`]).
 
-On basic terminals (such as the Computer and Monitor), all the colors are
+On monochrome terminals (such as a Monitor), all the colors are
 converted to grayscale. This means you can still use all 16 colors on the
 screen, but they will appear as the nearest tint of gray. You can check if a
 terminal supports color by using the function [`term.isColor`].

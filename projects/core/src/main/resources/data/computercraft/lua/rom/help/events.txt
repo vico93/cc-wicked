@@ -6,7 +6,7 @@ Some events which can occur are:
 "key_up" when a key is released on the keyboard. Argument is the numerical keycode. Compare to the values in keys API to see which key was released.
 "paste" when text is pasted from the users keyboard. Argument is the line of text pasted.
 
-Events only on advanced computers:
+Mouse events, available on computers, robots, pocket computers and command computers:
 "mouse_click" when a user clicks the mouse. Arguments are button, xPos, yPos.
 "mouse_drag" when a user moves the mouse when held. Arguments are button, xPos, yPos.
 "mouse_up" when a user releases the mouse button. Arguments are button, xPos, yPos.

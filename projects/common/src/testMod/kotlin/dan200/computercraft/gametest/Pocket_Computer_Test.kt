@@ -38,6 +38,7 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import org.hamcrest.MatcherAssert.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertNotNull
 import java.util.*
 import kotlin.random.Random
@@ -70,6 +71,7 @@ class Pocket_Computer_Test {
             assertEquals(computer.brain.getUpgrade(PocketSide.BACK), upgrade, "Upgrade should be set")
             context.assertTrue(computer.isOn, "Pocket computer should be on")
         }
+        thenOnComputer { assertTrue(getApi<TermAPI>().getIsColour(), "Pocket computer should have a colour terminal") }
     }
 
     /**
@@ -170,7 +172,7 @@ class Pocket_Computer_Test {
     /** Create a pocket computer, suitable to be controlled by [GameTestSequence.thenOnComputer]. */
     private fun GameTestHelper.createPocketComputer(name: String? = null, upgrade: UpgradeData<IPocketUpgrade>? = null): ItemStack {
         val label = (this as GameTestHelperAccessor).testInfo.getComputerLabel(name)
-        val item = ItemStack(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get())
+        val item = ItemStack(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get())
         // ManagedComputers selects the Kotlin test machine by computer ID, independent of world allocation order.
         item.set(ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer(1))
         item.set(DataComponents.CUSTOM_NAME, Component.literal(label))
@@ -207,7 +209,7 @@ class Pocket_Computer_Test {
             helper.assertContainerExactly(
                 BlockPos(2, 1, 2),
                 listOf(
-                    ItemStack(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get()).also {
+                    ItemStack(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get()).also {
                         DataComponentUtil.setCustomName(it, "Test")
                         it.applyComponents(
                             DataComponentPatch.builder()

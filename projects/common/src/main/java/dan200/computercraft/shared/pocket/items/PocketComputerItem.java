@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -42,11 +43,8 @@ import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 
 public class PocketComputerItem extends Item {
-    private final ComputerFamily family;
-
-    public PocketComputerItem(Properties settings, ComputerFamily family) {
+    public PocketComputerItem(Properties settings) {
         super(settings);
-        this.family = family;
     }
 
     /**
@@ -197,7 +195,7 @@ public class PocketComputerItem extends Item {
         }
 
         var computerID = NonNegativeId.getOrCreate(server, stack, ModRegistry.DataComponents.COMPUTER_ID.get(), NonNegativeId.Computer::new, IDAssigner.COMPUTER);
-        var brain = new PocketBrain(holder, ServerComputer.properties(computerID, getFamily())
+        var brain = new PocketBrain(holder, ServerComputer.properties(computerID, ComputerFamily.NORMAL)
             .label(getLabel(stack))
             .storageCapacity(StorageCapacity.getOrDefault(stack.get(ModRegistry.DataComponents.STORAGE_CAPACITY.get()), -1))
             .terminalSize(stack.getOrDefault(
@@ -252,13 +250,6 @@ public class PocketComputerItem extends Item {
         var computer = getServerComputer(server, stack);
         if (computer == null) return;
 
-        // If the family of the computer has changed then destroy the old computer immediately.
-        if (computer.getFamily() != family) {
-            computer.close();
-            stack.remove(ModRegistry.DataComponents.COMPUTER.get());
-            return;
-        }
-
         // Normally we treat the computer instance as the source of truth, and copy the computer's state back to the
         // item. However, if we've just crafted the computer with an upgrade, we should sync the other way, and update
         // the computer.
@@ -269,10 +260,6 @@ public class PocketComputerItem extends Item {
         brain.updateHolder(holder);
         computer.getBrain().setUpgrades(getUpgradeWithData(stack, PocketSide.TOP), getUpgradeWithData(stack, PocketSide.BACK));
         holder.invalidate();
-    }
-
-    public ComputerFamily getFamily() {
-        return family;
     }
 
     // IMedia

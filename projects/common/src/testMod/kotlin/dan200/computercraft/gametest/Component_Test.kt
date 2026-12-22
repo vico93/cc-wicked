@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2025 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -29,11 +30,9 @@ class Component_Test {
         for ((block, type) in mapOf(
             // Computers
             ModRegistry.Blocks.COMPUTER_NORMAL to Optional.of("computer"),
-            ModRegistry.Blocks.COMPUTER_ADVANCED to Optional.of("computer"),
             ModRegistry.Blocks.COMPUTER_COMMAND to Optional.empty(),
             // Turtles
             ModRegistry.Blocks.TURTLE_NORMAL to Optional.of("turtle"),
-            ModRegistry.Blocks.TURTLE_ADVANCED to Optional.of("turtle"),
             // Peripherals
             ModRegistry.Blocks.SPEAKER to Optional.of("speaker"),
             ModRegistry.Blocks.DISK_DRIVE to Optional.of("drive"),

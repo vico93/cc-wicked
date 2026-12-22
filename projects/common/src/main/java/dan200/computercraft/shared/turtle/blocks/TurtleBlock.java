@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -50,8 +51,8 @@ public class TurtleBlock extends AbstractComputerBlock<TurtleBlockEntity> implem
     /**
      * The explosion resistance to use when a turtle is "immune" to explosions.
      * <p>
-     * This is used as the default explosion resistance for advanced turtles, and the resistance for entity-based
-     * explosions (e.g. creepers).
+     * This is used as the default explosion resistance for robots and the resistance for entity-based explosions
+     * (e.g. creepers).
      *
      * @see #getExplosionResistance(BlockState, BlockGetter, BlockPos, Explosion)
      */

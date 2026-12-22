@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -27,13 +28,13 @@ public class ComputerCraftTags {
      */
     public static final class Items {
         /**
-         * All computers. This includes normal, advanced, and command computers. It does not include turtles or pocket
+         * All computers. This includes the computer and command computer. It does not include robots or pocket
          * computers.
          */
         public static final TagKey<Item> COMPUTER = BlockItems.COMPUTER.item();
 
         /**
-         * All turtles. This includes normal and advanced turtles.
+         * All robots.
          */
         public static final TagKey<Item> TURTLE = BlockItems.TURTLE.item();
 
@@ -77,6 +78,11 @@ public class ComputerCraftTags {
          */
         public static final TagKey<Item> DYEABLE = make("dyeable");
 
+        /**
+         * Containers which can be used to craft a robot.
+         */
+        public static final TagKey<Item> ROBOT_CONTAINERS = make("robot_containers");
+
         private static TagKey<Item> make(String name) {
             return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, name));
         }
@@ -90,13 +96,13 @@ public class ComputerCraftTags {
      */
     public static final class Blocks {
         /**
-         * All computers. This includes normal, advanced, and command computers. It does not include turtles or pocket
+         * All computers. This includes the computer and command computer. It does not include robots or pocket
          * computers.
          */
         public static final TagKey<Block> COMPUTER = BlockItems.COMPUTER.block();
 
         /**
-         * All turtles. This includes normal and advanced turtles.
+         * All robots.
          */
         public static final TagKey<Block> TURTLE = BlockItems.TURTLE.block();
 
@@ -154,13 +160,13 @@ public class ComputerCraftTags {
 
     public static final class BlockItems {
         /**
-         * All computers. This includes normal, advanced, and command computers. It does not include turtles or pocket
+         * All computers. This includes the computer and command computer. It does not include robots or pocket
          * computers.
          */
         public static final BlockItemTagId COMPUTER = make("computer");
 
         /**
-         * All turtles. This includes normal and advanced turtles.
+         * All robots.
          */
         public static final BlockItemTagId TURTLE = make("turtle");
 

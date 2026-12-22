@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2024 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -8,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.client.pocket.PocketComputerData;
 import dan200.computercraft.client.render.CustomLecternRenderer;
-import dan200.computercraft.shared.computer.core.ComputerFamily;
 import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -37,7 +37,6 @@ public class LecternPocketModel extends Model<Unit> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "lectern_pocket"), "main");
 
     public static final SpriteId SPRITE_NORMAL = Sheets.BLOCK_ENTITIES_MAPPER.apply(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_normal"));
-    public static final SpriteId SPRITE_ADVANCED = Sheets.BLOCK_ENTITIES_MAPPER.apply(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_advanced"));
     public static final SpriteId SPRITE_COLOUR = Sheets.BLOCK_ENTITIES_MAPPER.apply(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_colour"));
     public static final SpriteId SPRITE_FRAME = Sheets.BLOCK_ENTITIES_MAPPER.apply(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_frame"));
     public static final SpriteId SPRITE_LIGHT = Sheets.BLOCK_ENTITIES_MAPPER.apply(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "pocket_computer_light"));
@@ -72,12 +71,11 @@ public class LecternPocketModel extends Model<Unit> {
      * @param collector   The collector to draw to.
      * @param sprites     The current sprites
      * @param packedLight The current light level.
-     * @param family      The computer family.
      * @param frameColour The pocket computer's {@linkplain DyedItemColor colour}.
      * @param lightColour The pocket computer's {@linkplain PocketComputerData#getLightState() light colour}.
      */
     public void submit(
-        PoseStack poseStack, SubmitNodeCollector collector, SpriteGetter sprites, int packedLight, ComputerFamily family, int frameColour, int lightColour
+        PoseStack poseStack, SubmitNodeCollector collector, SpriteGetter sprites, int packedLight, int frameColour, int lightColour
     ) {
         if (frameColour != -1) {
             collector.submitModel(
@@ -89,10 +87,9 @@ public class LecternPocketModel extends Model<Unit> {
                 packedLight, OverlayTexture.NO_OVERLAY, frameColour, SPRITE_COLOUR, sprites, 0
             );
         } else {
-            var material = family == ComputerFamily.ADVANCED ? SPRITE_ADVANCED : SPRITE_NORMAL;
             collector.submitModel(
                 this, Unit.INSTANCE, poseStack,
-                packedLight, OverlayTexture.NO_OVERLAY, -1, material, sprites, 0
+                packedLight, OverlayTexture.NO_OVERLAY, -1, SPRITE_NORMAL, sprites, 0
             );
         }
 

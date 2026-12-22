@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -48,8 +49,8 @@ import dan200.computercraft.core.util.Colour;
  * [`write`] instead.
  *
  * <h2>Colours</h2>
- * So far we've been writing text in black and white. However, advanced computers are also capable of displaying text
- * in a variety of colours, with the [`term.setTextColour`] and [`term.setBackgroundColour`] functions.
+ * Computers can display text in a variety of colours, with the [`term.setTextColour`] and
+ * [`term.setBackgroundColour`] functions.
  *
  * <pre>{@code
  * print("This text is white")

@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -46,8 +47,8 @@ import java.util.Optional;
  * > functions, or wrap them in [`assert`] (for instance, use `assert(turtle.forward())` rather than `turtle.forward()`),
  * > so the program doesn't misbehave.
  * <p>
- * ## Turtle upgrades
- * While a normal turtle can move about the world and place blocks, its functionality is limited. Thankfully, turtles
+  * ## Turtle upgrades
+  * While a robot can move about the world and place blocks, its functionality is limited. Thankfully, robots
  * can be upgraded with upgrades. Turtles have two upgrade slots, one on the left and right sides. Upgrades can be
  * equipped by crafting a turtle with the upgrade, or calling the [`turtle.equipLeft`]/[`turtle.equipRight`] functions.
  * <p>
@@ -61,7 +62,6 @@ import java.util.Optional;
  * ## Recipes
  * <div class="recipe-container">
  *  <mc-recipe recipe="computercraft:turtle_normal"></mc-recipe>
- *  <mc-recipe recipe="computercraft:turtle_advanced"></mc-recipe>
  * </div>
  * <p>
  * [Turtle Graphics]: https://en.wikipedia.org/wiki/Turtle_graphics "Turtle graphics"
@@ -633,7 +633,7 @@ public class TurtleAPI implements ILuaAPI {
     /**
      * Get the maximum amount of fuel this turtle can hold.
      * <p>
-     * By default, normal turtles have a limit of 20,000 and advanced turtles of 100,000.
+     * By default, robots have a limit of 100,000.
      *
      * @return The limit, or "unlimited".
      * @cc.treturn [1] number The maximum amount of fuel a turtle can hold.

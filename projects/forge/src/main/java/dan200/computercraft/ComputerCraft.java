@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2017 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -152,7 +153,6 @@ public final class ComputerCraft {
         // Register inventories for our block entities.
         var unsidedContainers = List.of(
             ModRegistry.BlockEntities.TURTLE_NORMAL,
-            ModRegistry.BlockEntities.TURTLE_ADVANCED,
             ModRegistry.BlockEntities.DISK_DRIVE
         );
         for (var inv : unsidedContainers) {
