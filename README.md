@@ -15,6 +15,10 @@ progress. The current build targets Minecraft 26.4.1.
 
 [The CC: Tweaked documentation](https://tweaked.cc/) describes the upstream mod.
 
+## WARNING
+
+Since this is a vibecoded fork of CC:Tweaked, **expect things to break!** Don't use it at production!
+
 ## Using
 
 CC: Wicked isn't published to a remote Maven repository yet. Build from source by running
