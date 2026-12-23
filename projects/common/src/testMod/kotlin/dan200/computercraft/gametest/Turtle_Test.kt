@@ -78,6 +78,7 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ChargedProjectiles
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.item.enchantment.EnchantmentHelper
 import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.GameType
 import net.minecraft.world.level.Level
@@ -460,6 +461,78 @@ class Turtle_Test {
     }
 
     @GameTest(template = Structures.DEFAULT)
+    fun Trident_throw_transfers_upgrade(helper: GameTestHelper) = helper.immediate {
+        val trident = ItemStack(Items.TRIDENT)
+        trident.enchant(helper.level.registryAccess().getOrThrow(Enchantments.CHANNELING), 1)
+        val brain = helper.equipTool(trident)
+        val player = TurtlePlayer.get(brain).player()
+
+        val options = TurtleUseOptions(Optional.empty(), Optional.of(15.0))
+        val result = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT, options).execute(brain)
+        assertTrue(result.isSuccess, result.errorMessage)
+        assertNull(brain.getUpgrade(TurtleSide.LEFT), "A successful throw removes the upgrade")
+        assertTrue(player.inventory.isEmpty, "The cached fake player is clean")
+        val projectiles = helper.getEntities(EntityTypes.TRIDENT)
+        assertEquals(1, projectiles.size, "Exactly one trident projectile is spawned")
+        val projectile = projectiles.single()
+        assertTrue(projectile.pickupItemStackOrigin.`is`(Items.TRIDENT))
+        assertEquals(1, projectile.pickupItemStackOrigin.count)
+        assertEquals(1, projectile.pickupItemStackOrigin.damageValue, "Vanilla throw wear belongs to the projectile item")
+        assertEquals(1, EnchantmentHelper.getItemEnchantmentLevel(
+            helper.level.registryAccess().getOrThrow(Enchantments.CHANNELING), projectile.pickupItemStackOrigin,
+        ))
+        assertTrue(projectile.deltaMovement.y > 0, "Positive elevation aims upward")
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Trident_throw_rejects_loyalty_and_riptide(helper: GameTestHelper) = helper.immediate {
+        for (enchantment in listOf(Enchantments.LOYALTY, Enchantments.RIPTIDE)) {
+            val trident = ItemStack(Items.TRIDENT)
+            trident.enchant(helper.level.registryAccess().getOrThrow(enchantment), 1)
+            val brain = helper.equipTool(trident)
+            val result = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain)
+            assertFalse(result.isSuccess, "$enchantment must be rejected")
+            assertNotNull(result.errorMessage)
+            helper.assertUpgradeItem(trident, brain.getUpgrade(TurtleSide.LEFT)!!)
+            helper.assertEntityNotPresent(EntityTypes.TRIDENT)
+            assertFalse(TurtlePlayer.get(brain).player().isUsingItem)
+            assertTrue(TurtlePlayer.get(brain).player().inventory.isEmpty)
+        }
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Trident_throw_rejected_power_preserves_upgrade(helper: GameTestHelper) = helper.immediate {
+        val trident = ItemStack(Items.TRIDENT)
+        trident.set(DataComponents.CUSTOM_NAME, Component.literal("Unchanged trident"))
+        val brain = helper.equipTool(trident)
+        val options = TurtleUseOptions(Optional.of(1.0), Optional.empty())
+
+        val result = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT, options).execute(brain)
+        assertFalse(result.isSuccess)
+        assertNotNull(result.errorMessage)
+        helper.assertUpgradeItem(trident, brain.getUpgrade(TurtleSide.LEFT)!!)
+        helper.assertEntityNotPresent(EntityTypes.TRIDENT)
+        assertFalse(TurtlePlayer.get(brain).player().isUsingItem)
+        assertTrue(TurtlePlayer.get(brain).player().inventory.isEmpty)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Trident_throw_failed_use_preserves_upgrade(helper: GameTestHelper) = helper.immediate {
+        val trident = ItemStack(Items.TRIDENT)
+        trident.damageValue = trident.maxDamage - 1
+        val brain = helper.equipTool(trident)
+
+        val result = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain)
+        assertFalse(result.isSuccess)
+        assertNotNull(result.errorMessage)
+        helper.assertUpgradeItem(trident, brain.getUpgrade(TurtleSide.LEFT)!!)
+        helper.assertEntityNotPresent(EntityTypes.TRIDENT)
+        val player = TurtlePlayer.get(brain).player()
+        assertFalse(player.isUsingItem)
+        assertTrue(player.inventory.isEmpty)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
     fun Bow_infinity(helper: GameTestHelper) = helper.immediate {
         val bow = ItemStack(Items.BOW)
         bow.enchant(helper.level.registryAccess().getOrThrow(Enchantments.INFINITY), 1)
@@ -736,7 +809,7 @@ class Turtle_Test {
     fun Mace_melee(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.MACE, 6f)
 
     @GameTest(template = Structures.DEFAULT)
-    fun Trident_melee(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.TRIDENT, 9f)
+    fun Trident_melee(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.TRIDENT, 9f, canUse = true)
 
     @GameTest(template = Structures.DEFAULT)
     fun Copper_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.COPPER_SPEAR, 2f, wear = 1, enchantedWear = null)
@@ -754,7 +827,13 @@ class Turtle_Test {
     fun Netherite_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.NETHERITE_SPEAR, 5f, enchantedWear = 0)
 
     /** A null enchanted wear means the turtle must reject the enchanted weapon entirely. */
-    private fun GameTestHelper.checkMeleeWeapon(item: Item, damage: Float, wear: Int = 0, enchantedWear: Int? = 1) = immediate {
+    private fun GameTestHelper.checkMeleeWeapon(
+        item: Item,
+        damage: Float,
+        wear: Int = 0,
+        enchantedWear: Int? = 1,
+        canUse: Boolean = false,
+    ) = immediate {
         val pos = BlockPos(2, 2, 1)
         val weapon = ItemStack(item)
         val brain = equipTool(weapon, pos)
@@ -767,8 +846,10 @@ class Turtle_Test {
         setBlock(pos.south(2), Blocks.STONE)
         val frame = ItemFrame(level, brain.position.south(), Direction.NORTH)
         assertTrue(level.addFreshEntity(frame))
-        assertFalse(TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
-        assertTrue(frame.item.isEmpty)
+        if (!canUse) {
+            assertFalse(TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
+            assertTrue(frame.item.isEmpty)
+        }
         frame.discard()
         setBlock(pos.south(2), Blocks.AIR)
         assertUpgradeItem(weapon, brain.getUpgrade(TurtleSide.LEFT)!!)

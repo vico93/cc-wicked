@@ -44,6 +44,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -63,6 +64,41 @@ public class TurtleTool extends AbstractTurtleUpgrade {
 
     final TurtleToolSpec spec;
     final @Nullable TagKey<Block> breakable;
+
+    enum WriteBack {
+        NORMAL,
+        TRANSFERRED,
+    }
+
+    static final class Action {
+        private final TurtleCommandResult result;
+        private final WriteBack writeBack;
+
+        private Action(TurtleCommandResult result, WriteBack writeBack) {
+            this.result = result;
+            this.writeBack = writeBack;
+        }
+
+        static Action normal(TurtleCommandResult result) {
+            return new Action(result, WriteBack.NORMAL);
+        }
+
+        static Action failure(String reason) {
+            return normal(TurtleCommandResult.failure(reason));
+        }
+
+        static Action transferred() {
+            return new Action(TurtleCommandResult.success(), WriteBack.TRANSFERRED);
+        }
+
+        TurtleCommandResult result() {
+            return result;
+        }
+
+        WriteBack writeBack() {
+            return writeBack;
+        }
+    }
 
     public TurtleTool(TurtleToolSpec spec) {
         super(TurtleUpgradeType.TOOL, spec.adjective(), spec.item());
@@ -92,8 +128,14 @@ public class TurtleTool extends AbstractTurtleUpgrade {
     }
 
     private void setToolStack(
-        ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, ItemStack tool, DataComponentMap components, ItemStack stack
+        ITurtleAccess turtle,
+        MutableUpgradeHandle<ITurtleUpgrade> upgrade,
+        ItemStack tool,
+        DataComponentMap components,
+        ItemStack stack,
+        WriteBack writeBack
     ) {
+        if (writeBack == WriteBack.TRANSFERRED) return;
         if (turtle.isRemoved()) return;
 
         var oldStack = upgrade.getItem().create();
@@ -142,13 +184,13 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         var player = turtlePlayer.player();
         turtlePlayer.loadInventory(tool);
         try {
-            var result = switch (verb) {
-                case ATTACK -> attack(turtle, turtlePlayer, direction);
-                case DIG -> dig(turtle, turtlePlayer, direction);
-                case USE -> use(turtle, turtlePlayer, direction, options);
+            var action = switch (verb) {
+                case ATTACK -> Action.normal(attack(turtle, turtlePlayer, direction));
+                case DIG -> Action.normal(dig(turtle, turtlePlayer, direction));
+                case USE -> use(turtle, handle, handle.getItem(), turtlePlayer, direction, options);
             };
-            setToolStack(turtle, handle, tool, components, player.getMainHandItem());
-            return result;
+            setToolStack(turtle, handle, tool, components, player.getMainHandItem(), action.writeBack());
+            return action.result();
         } finally {
             if (player.isUsingItem()) player.stopUsingItem();
             player.getInventory().clearContent();
@@ -289,20 +331,30 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         return broken ? TurtleCommandResult.success() : TurtleCommandResult.failure("Cannot break protected block");
     }
 
-    private static TurtleCommandResult use(ITurtleAccess turtle, TurtlePlayer turtlePlayer, Direction direction, TurtleUseOptions options) {
+    private static Action use(
+        ITurtleAccess turtle,
+        MutableUpgradeHandle<ITurtleUpgrade> handle,
+        ItemStackTemplate original,
+        TurtlePlayer turtlePlayer,
+        Direction direction,
+        TurtleUseOptions options
+    ) {
         var player = turtlePlayer.player();
         var stack = player.getMainHandItem();
+        if (stack.getItem() instanceof TridentItem trident) {
+            return TurtleTrident.throwTrident(turtle, handle, original, player, trident, options);
+        }
         if (stack.getItem() instanceof BowItem bow) {
-            return withSelectedAmmo(turtle, player, () -> TurtleBow.shoot(player, bow, options));
+            return Action.normal(withSelectedAmmo(turtle, player, () -> TurtleBow.shoot(player, bow, options)));
         }
         if (stack.getItem() instanceof CrossbowItem crossbow) {
-            if (options.power().isPresent()) return TurtleCommandResult.failure("Crossbows do not support power");
-            return CrossbowItem.isCharged(stack)
+            if (options.power().isPresent()) return Action.failure("Crossbows do not support power");
+            return Action.normal(CrossbowItem.isCharged(stack)
                 ? TurtleCrossbow.shoot(player, options)
-                : withSelectedAmmo(turtle, player, () -> TurtleCrossbow.load(player, crossbow));
+                : withSelectedAmmo(turtle, player, () -> TurtleCrossbow.load(player, crossbow)));
         }
-        if (!options.isEmpty()) return TurtleCommandResult.failure("This tool does not support aiming");
-        return TurtleUseCommand.use(turtle, turtlePlayer, direction);
+        if (!options.isEmpty()) return Action.failure("This tool does not support aiming");
+        return Action.normal(TurtleUseCommand.use(turtle, turtlePlayer, direction));
     }
 
     private static TurtleCommandResult withSelectedAmmo(ITurtleAccess turtle, ServerPlayer player, Supplier<TurtleCommandResult> action) {

@@ -5,5 +5,5 @@
   "consumeDurability": "when_enchanted",
   "damageMultiplier": 9.0,
   "item": "minecraft:trident",
-  "verbs": ["attack"]
+  "verbs": ["attack", "use"]
 }

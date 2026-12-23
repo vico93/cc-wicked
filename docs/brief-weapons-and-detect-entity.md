@@ -489,3 +489,133 @@ and the required GameTests. Changes remain uncommitted and unpushed.
 ### Changes and decisions
 
 Implementation and acceptance results will be recorded here as the slice proceeds.
+
+### Slice 5a progress — 2026-12-23
+
+Implementation started from the approved Slice 5a design. The scope is limited to
+non-Loyalty trident throwing through `turtle.use()` with transactional transfer,
+failed-throw rollback, Riptide/Loyalty rejection, and vanilla Channeling
+processing. No version files, Loyalty recovery, or unrelated weapon behavior are
+being changed. Acceptance checks and the file-by-file report will be filled in
+below as implementation and validation complete.
+
+The local 26.4.1 classes confirm that `TridentItem.releaseUsing()` mutates the
+held stack and synchronously adds a `ThrownTrident`; the implementation will
+capture newly added entities by UUID before generic write-back. `ThrownTrident`
+will remain vanilla-owned so its pickup stack and Channeling processing are
+preserved.
+
+### Progress checkpoint — initial validation
+
+- `:common:compileJava`, `:common:compileTestModKotlin` and `:common:luaJavadoc`
+  passed. `assemble` and `:core:test` passed.
+- The first Fabric GameTest run exposed one new required failure in
+  `trident_throw_transfers_upgrade`: the use action returned false. The other
+  160 tests passed; `loot_test.chest_contains_disk` was the sole optional
+  failure. Investigating the test report and vanilla throw preconditions before
+  proceeding to the NeoForge acceptance run.
+
+- Root cause was the generated trident verb list retaining attack-only
+  behavior. Updated the registered definition to allow use and regenerated
+  resources. The follow-up run confirmed this dispatch change requires updating
+  the shared melee capability test to expect trident use. Full validation is
+  continuing after that test correction.
+
+
+## Slice 5 design (approved 2026-12-23, split into 5a/5b)
+
+Design review by Astra (OmniAI), adjudicated and approved by the owner.
+Verified: `TurtleTool` writes the fake player's main-hand stack back
+immediately after `use()`; `stopUsingItem()` in `finally` only clears use
+state, it does not call `releaseUsing()`. `TridentItem.releaseUsing()`
+requires 10 ticks, damages and consumes the hand stack, then creates a
+`ThrownTrident` with a one-count copy. `ThrownTrident` persists its pickup
+stack and Loyalty level; vanilla return depends on a live entity owner.
+
+### Throw transaction (5a)
+
+1. Trident-specific use path. Reject Riptide before starting use, leaving
+   the upgrade untouched.
+2. Start vanilla use, invoke `TridentItem.releaseUsing()` at the 10-tick
+   threshold before any turtle write-back. Capture the actual spawned
+   `ThrownTrident`; the boolean alone is insufficient.
+3. On confirmed spawn, the projectile's pickup stack is the sole physical
+   trident; remove the upgrade. Generic `setToolStack()` receives a
+   `TRANSFERRED` result and skips restoration/write-back.
+4. On failure, discard any partial projectile and restore the original
+   upgrade exactly once. No pending record is created.
+5. **5a explicitly rejects Loyalty** (`false, reason`) until 5b recovery
+   exists. Channeling preserved via vanilla hit processing.
+
+### Loyalty ownership (5b)
+
+- Persistent turtle UUID in `TurtleBrain` (`writeToNBT`/`readFromNBT`);
+  pending-flight record { flight UUID, projectile UUID, original side,
+  state OUT/RETURNING } — metadata only, never a second recoverable stack.
+- Ownership marker component (turtle UUID, flight UUID, original side) on
+  the projectile's pickup stack; survives entity/chunk unloading via
+  `AbstractArrow` saving. Fake-player owner stays for damage attribution
+  and Channeling.
+- Server-side `ThrownTrident` hook: detect return phase, direct toward the
+  turtle's current original-side position, claim before vanilla pickup,
+  protect marked projectiles from unrelated pickup while the turtle is
+  unloaded, preserve RETURNING across projectile unload.
+- On claim: discard projectile first, strip marker, equip original side if
+  empty, else inventory-store/drop path. Replacement never overwritten.
+- Movement: `teleportTo()` transfers the same brain, UUID and records
+  travel. Chunk unload: retain record and marker, recovery waits. Actual
+  removal (distinguished via `hasMoved()`): orphan pending flights, claim
+  and drop loaded projectiles immediately, persistent tombstone keyed by
+  projectile UUID for unloaded ones, dropped on next load.
+
+### Slicing
+
+- **5a — non-Loyalty throw:** transactional write-back, projectile
+  transfer, failed-throw rollback, Riptide and Loyalty rejection,
+  Channeling coverage.
+- **5b — Loyalty recovery:** turtle identity, flight metadata, marker,
+  return interception, replacement handling, movement/unload/removal.
+
+## Slice 5a execution report — 2026-12-23
+
+Implemented only the approved non-Loyalty throw slice. Changes remain local
+and uncommitted on branch `26.4`; Minecraft remains 26.4.1 and NeoForge
+remains 26.4.1.3-beta.
+
+### Files and decisions
+
+- `TurtleTrident.java` runs the vanilla `use()` and release path at the
+  trident threshold. Riptide and Loyalty are rejected before item use, and
+  explicit `power` is rejected. It snapshots existing trident projectile
+  UUIDs, captures the newly spawned `ThrownTrident`, and only reports a
+  transfer when exactly one new projectile exists. Failure discards partial
+  projectiles and restores the saved upgrade stack once; success removes the
+  upgrade and leaves the projectile pickup stack as the sole trident.
+- `TurtleTool.java` adds the `TRANSFERRED` action outcome and skips generic
+  item restoration for it. Existing `finally` cleanup still stops fake-player
+  use state and clears the cached inventory.
+- `TurtleUpgradeProvider.java` now enables `USE` alongside `ATTACK` for the
+  trident. Datagen updated the generated trident upgrade JSON.
+- `TurtleAPI.java` and ROM `help/turtle.txt` document throwing, transfer,
+  unsupported Loyalty/Riptide behavior and Channeling. Vanilla projectile hit
+  processing remains responsible for Channeling.
+- `Turtle_Test.kt` covers one-projectile transfer, projectile-owned wear and
+  Channeling enchantment preservation, upward elevation, Loyalty/Riptide and
+  unsupported-power rejection, failed-release rollback, cleanup, and melee
+  behavior. The shared melee helper now recognizes trident `use()` as a
+  transfer action.
+
+### Acceptance
+
+| Check | Result |
+| --- | --- |
+| `./gradlew :common:runData` | Passed separately; regenerated the trident upgrade definition. |
+| `./gradlew assemble` | Passed for Fabric and NeoForge. |
+| `./gradlew :core:test --rerun` | Passed; 1,643 tests, 15 skipped, no failures. |
+| `./gradlew :fabric:runGametest --rerun` | All 163 required tests passed. Optional baseline failure: `loot_test.chest_contains_disk`. |
+| `./gradlew :forge:runGametest --rerun` | All 163 required tests passed on NeoForge 26.4.1.3-beta. Optional baseline failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed; Git printed only line-ending conversion warnings for the brief and generated trident JSON. |
+| Scoped REUSE lint | Passed using `git ls-files -z --cached --others --exclude-standard` copied into a temporary repository, then `pipx run pre-commit run reuse --all-files`. |
+
+No version files were changed. No Loyalty return/recovery behavior was
+implemented; it remains Slice 5b.

@@ -68,9 +68,11 @@ import java.util.Optional;
  * For example, use a pickaxe to break blocks with [`turtle.dig`] or a sword to attack entities with [`turtle.attack`].
  * Use [`turtle.use`] to use an equipped tool or an item from the turtle's inventory on a block or entity.
  * <p>
- * Maces, spears and tridents only support [`turtle.attack`], [`turtle.attackUp`] and [`turtle.attackDown`].
- * All three use the normal turtle reach of 1.5 blocks from just inside the attacking face.
- * A mace deals 6 base damage without a smash bonus. A melee trident deals 9 and cannot be thrown.
+ * Maces and spears only support [`turtle.attack`], [`turtle.attackUp`] and [`turtle.attackDown`]. Tridents also support
+ * throwing with [`turtle.use`]. Their melee attacks use the normal turtle reach of 1.5 blocks from just inside the
+ * attacking face.
+ * A mace deals 6 base damage without a smash bonus. A melee trident deals 9. Throwing transfers a non-Loyalty trident
+ * to its projectile; Loyalty and Riptide throws are rejected until Loyalty recovery is supported.
  * Spears jab a single target without a charge bonus or the extended reach of a player's spear.
  * Base damage is 2 for copper, 3 for iron, 1 for gold, 4 for diamond and 5 for netherite.
  * <p>
@@ -265,10 +267,12 @@ public class TurtleAPI implements ILuaAPI {
      * support aiming. For an equipped bow, select arrows before shooting. Success means an arrow was fired.
      * <p>
      * With an empty crossbow, one call loads an arrow or firework rocket from the selected slot. With a loaded
-     * crossbow, one call fires the stored ammunition. Aim with `elevation` on the firing call. Supplying `power`
-     * prevents the crossbow from loading or firing.
+      * crossbow, one call fires the stored ammunition. Aim with `elevation` on the firing call. Supplying `power`
+      * prevents the crossbow from loading or firing. A trident can be thrown with `elevation`; Riptide and Loyalty
+      * tridents are rejected. A successful non-Loyalty throw transfers the trident to its projectile. Channeling
+      * remains active through vanilla trident hit processing.
      * <p>
-     * Equipped shears can shear a sheep and collect its wool in the turtle's inventory. Omit both aiming options.
+      * Equipped shears can shear a sheep and collect its wool in the turtle's inventory. Omit both aiming options.
      *
      * @param args The side or options table.
      * @return The turtle command result.

@@ -94,7 +94,7 @@ class TurtleUpgradeProvider {
         enchantableTool(BOW, Items.BOW).verbs(TurtleVerb.USE).register(upgrades);
         enchantableTool(CROSSBOW, Items.CROSSBOW).verbs(TurtleVerb.USE).register(upgrades);
         enchantableTool(MACE, Items.MACE).verbs(TurtleVerb.ATTACK).damageMultiplier(6.0f).register(upgrades);
-        enchantableTool(TRIDENT, Items.TRIDENT).verbs(TurtleVerb.ATTACK).damageMultiplier(9.0f).register(upgrades);
+        enchantableTool(TRIDENT, Items.TRIDENT).verbs(TurtleVerb.ATTACK, TurtleVerb.USE).damageMultiplier(9.0f).register(upgrades);
         enchantableTool(SHEARS, Items.SHEARS)
             .verbs(TurtleVerb.USE, TurtleVerb.DIG)
             .breakable(ComputerCraftTags.Blocks.TURTLE_SHEARS_BREAKABLE)
