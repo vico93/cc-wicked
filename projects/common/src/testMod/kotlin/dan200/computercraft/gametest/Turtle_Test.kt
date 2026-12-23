@@ -485,8 +485,20 @@ class Turtle_Test {
     }
 
     @GameTest(template = Structures.DEFAULT)
-    fun Trident_throw_rejects_loyalty_and_riptide(helper: GameTestHelper) = helper.immediate {
-        for (enchantment in listOf(Enchantments.LOYALTY, Enchantments.RIPTIDE)) {
+    fun Trident_throw_accepts_loyalty_rejects_riptide(helper: GameTestHelper) = helper.immediate {
+        run {
+            val trident = ItemStack(Items.TRIDENT)
+            trident.enchant(helper.level.registryAccess().getOrThrow(Enchantments.LOYALTY), 1)
+            val brain = helper.equipTool(trident)
+            val result = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain)
+            assertTrue(result.isSuccess, result.errorMessage)
+            assertNull(brain.getUpgrade(TurtleSide.LEFT))
+            assertEquals(1, brain.tridentFlights.size)
+            assertNotNull(helper.getEntities(EntityTypes.TRIDENT).single().pickupItemStackOrigin.get(ModRegistry.DataComponents.TRIDENT_OWNERSHIP.get()))
+            helper.getEntities(EntityTypes.TRIDENT).single().discard()
+        }
+        run {
+            val enchantment = Enchantments.RIPTIDE
             val trident = ItemStack(Items.TRIDENT)
             trident.enchant(helper.level.registryAccess().getOrThrow(enchantment), 1)
             val brain = helper.equipTool(trident)

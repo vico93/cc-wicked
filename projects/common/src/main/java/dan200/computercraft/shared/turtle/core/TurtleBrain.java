@@ -55,6 +55,8 @@ public class TurtleBrain implements TurtleAccessInternal {
     public static final String NBT_COLOUR = "Color";
     public static final String NBT_LEFT_UPGRADE = "LeftUpgrade";
     public static final String NBT_RIGHT_UPGRADE = "RightUpgrade";
+    private static final String NBT_TURTLE_UUID = "TurtleUUID";
+    private static final String NBT_FLIGHTS = "TridentFlights";
 
     private static final String NBT_SLOT = "Slot";
 
@@ -76,6 +78,8 @@ public class TurtleBrain implements TurtleAccessInternal {
     private int fuelLevel = 0;
     private int colourHex = -1;
     private @Nullable Identifier overlay = null;
+    private UUID turtleUuid = UUID.randomUUID();
+    private final List<PendingTridentFlight> tridentFlights = new ArrayList<>();
 
     private TurtleAnimation animation = TurtleAnimation.NONE;
     private int animationProgress = 0;
@@ -159,6 +163,9 @@ public class TurtleBrain implements TurtleAccessInternal {
 
         // Read owner
         owningPlayer = nbt.read("Owner", GAME_PROFILE_CODEC).orElse(null);
+        turtleUuid = nbt.read(NBT_TURTLE_UUID, net.minecraft.core.UUIDUtil.CODEC).orElseGet(UUID::randomUUID);
+        tridentFlights.clear();
+        nbt.read(NBT_FLIGHTS, PendingTridentFlight.CODEC.listOf()).ifPresent(tridentFlights::addAll);
     }
 
     public void writeToNBT(ValueOutput nbt) {
@@ -167,7 +174,17 @@ public class TurtleBrain implements TurtleAccessInternal {
         // Write state
         nbt.putInt(NBT_SLOT, selectedSlot);
         nbt.storeNullable("Owner", GAME_PROFILE_CODEC, owningPlayer);
+        nbt.store(NBT_TURTLE_UUID, net.minecraft.core.UUIDUtil.CODEC, turtleUuid);
+        nbt.store(NBT_FLIGHTS, PendingTridentFlight.CODEC.listOf(), tridentFlights);
     }
+
+    public UUID getTurtleUuid() { return turtleUuid; }
+    public List<PendingTridentFlight> getTridentFlights() { return tridentFlights; }
+    public void addTridentFlight(PendingTridentFlight flight) { tridentFlights.add(flight); owner.onTileEntityChange(); }
+    public void updateTridentFlight(PendingTridentFlight flight) {
+        for (var i = 0; i < tridentFlights.size(); i++) if (tridentFlights.get(i).flight().equals(flight.flight())) { tridentFlights.set(i, flight); owner.onTileEntityChange(); return; }
+    }
+    public void removeTridentFlight(UUID flight) { tridentFlights.removeIf(x -> x.flight().equals(flight)); owner.onTileEntityChange(); }
 
     public void readDescription(ValueInput nbt) {
         readCommon(nbt);

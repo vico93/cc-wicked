@@ -544,8 +544,8 @@ stack and Loyalty level; vanilla return depends on a live entity owner.
    `TRANSFERRED` result and skips restoration/write-back.
 4. On failure, discard any partial projectile and restore the original
    upgrade exactly once. No pending record is created.
-5. **5a explicitly rejects Loyalty** (`false, reason`) until 5b recovery
-   exists. Channeling preserved via vanilla hit processing.
+5. **5a hands Loyalty throws to the 5b recovery path.** Riptide remains rejected.
+   Channeling is preserved via vanilla hit processing.
 
 ### Loyalty ownership (5b)
 
@@ -570,8 +570,8 @@ stack and Loyalty level; vanilla return depends on a live entity owner.
 
 ### Slicing
 
-- **5a — non-Loyalty throw:** transactional write-back, projectile
-  transfer, failed-throw rollback, Riptide and Loyalty rejection,
+- **5a — throw transaction:** transactional write-back, projectile
+  transfer, failed-throw rollback, and Riptide rejection,
   Channeling coverage.
 - **5b — Loyalty recovery:** turtle identity, flight metadata, marker,
   return interception, replacement handling, movement/unload/removal.
@@ -619,3 +619,60 @@ remains 26.4.1.3-beta.
 
 No version files were changed. No Loyalty return/recovery behavior was
 implemented; it remains Slice 5b.
+
+## Slice 5b execution report — 2026-12-23
+
+Started on `26.4` from `df6aca131` with a clean working tree. Scope: Loyalty
+return, ownership across movement and unload, orphan recovery on removal, and
+the corresponding documentation and GameTests. Minecraft and loader versions
+will stay unchanged. Changes will remain uncommitted and unpushed for review.
+
+### Implementation progress
+
+The approved design keeps the only physical trident in the projectile until
+claim. The turtle will persist the identity and flight metadata needed to
+recognize it. Implementation and acceptance results will be recorded below.
+
+### Changes and decisions
+
+- `TurtleBrain` now persists a UUID generated for the turtle and a metadata-only
+  list of pending flights (`flight`, projectile UUID, original side and
+  `OUT`/`RETURNING`). `transferStateFrom` keeps the same brain, identity and
+  records while a turtle moves.
+- `TridentOwnership` is a persistent, network-synchronised item component. A
+  Loyalty throw marks the projectile pickup stack with the turtle UUID, flight
+  UUID and original side, then removes the upgrade. The projectile remains the
+  sole physical trident.
+- `TurtleTridentRecovery` runs server-side. Marked projectiles transition to
+  `RETURNING`, steer toward the current original-side position, and are claimed
+  before ordinary pickup. Claim discards the projectile first, strips the
+  marker from the recovered copy, equips the original side when empty, then
+  stores in inventory or drops without overwriting a replacement.
+- `AbstractArrowMixin` protects marked tridents from unrelated player pickup.
+  Recovery waits while the turtle is unavailable and retains the flight record
+  and marker through entity saving/chunk unloading. `hasMoved()` prevents a
+  move from being treated as removal; genuine removal records projectile UUIDs
+  in the world-level `turtle_trident_orphans` SavedData record. A marked
+  projectile is dropped with its marker stripped as soon as it loads, and its
+  tombstone is then cleared.
+- `TurtleAPI` and the Slice 5 tests now describe Loyalty as supported and keep
+  Riptide rejected. The Loyalty GameTest verifies transfer, marker ownership
+  and pending metadata; the existing non-Loyalty, Channeling and rollback tests
+  remain in place.
+
+### Acceptance
+
+| Check | Result |
+| --- | --- |
+| `./gradlew :common:runData` | Not applicable. Slice 5b adds a registered data component but no datagen registrations, models, tags or translations. |
+| `./gradlew assemble` | Passed for Fabric and NeoForge. |
+| `./gradlew :core:test --rerun` | Passed; 1,643 tests, 15 skipped, no failures. |
+| `./gradlew :fabric:runGametest --rerun` | All required tests passed. Optional baseline failure: `loot_test.chest_contains_disk`. |
+| `./gradlew :forge:runGametest --rerun` | All required tests passed on NeoForge 26.4.1.3-beta. Optional baseline failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed; only the repository's existing line-ending conversion warnings were printed. |
+| Scoped REUSE lint | Passed with `pipx run pre-commit run reuse --all-files`; no touched file reported a license error. |
+
+The implementation deliberately leaves all changes uncommitted and unpushed.
+The tombstone round-trip is implemented with `SavedData`; a restart is not
+simulated by GameTest, so runtime coverage exercises the load-time drop path
+and compilation/serialization covers the SavedData codec and persistence hook.

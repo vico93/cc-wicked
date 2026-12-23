@@ -187,7 +187,7 @@ public class TurtleTool extends AbstractTurtleUpgrade {
             var action = switch (verb) {
                 case ATTACK -> Action.normal(attack(turtle, turtlePlayer, direction));
                 case DIG -> Action.normal(dig(turtle, turtlePlayer, direction));
-                case USE -> use(turtle, handle, handle.getItem(), turtlePlayer, direction, options);
+                case USE -> use(turtle, side, handle, handle.getItem(), turtlePlayer, direction, options);
             };
             setToolStack(turtle, handle, tool, components, player.getMainHandItem(), action.writeBack());
             return action.result();
@@ -333,6 +333,7 @@ public class TurtleTool extends AbstractTurtleUpgrade {
 
     private static Action use(
         ITurtleAccess turtle,
+        TurtleSide side,
         MutableUpgradeHandle<ITurtleUpgrade> handle,
         ItemStackTemplate original,
         TurtlePlayer turtlePlayer,
@@ -342,7 +343,7 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         var player = turtlePlayer.player();
         var stack = player.getMainHandItem();
         if (stack.getItem() instanceof TridentItem trident) {
-            return TurtleTrident.throwTrident(turtle, handle, original, player, trident, options);
+            return TurtleTrident.throwTrident(turtle, side, handle, original, player, trident, options);
         }
         if (stack.getItem() instanceof BowItem bow) {
             return Action.normal(withSelectedAmmo(turtle, player, () -> TurtleBow.shoot(player, bow, options)));

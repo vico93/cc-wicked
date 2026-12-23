@@ -92,6 +92,7 @@ import dan200.computercraft.shared.recipe.function.RecipeFunction;
 import dan200.computercraft.shared.turtle.FurnaceRefuelHandler;
 import dan200.computercraft.shared.turtle.apis.TurtleAPI;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlock;
+import dan200.computercraft.shared.turtle.upgrades.TridentOwnership;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import dan200.computercraft.shared.turtle.core.TurtleAccessInternal;
 import dan200.computercraft.shared.turtle.inventory.TurtleMenu;
@@ -385,6 +386,11 @@ public final class ModRegistry {
          */
         public static final RegistryEntry<DataComponentType<Identifier>> OVERLAY = register("overlay", b -> b
             .persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC).cacheEncoding()
+        );
+
+        /** Ownership metadata for a trident returning to a turtle. */
+        public static final RegistryEntry<DataComponentType<TridentOwnership>> TRIDENT_OWNERSHIP = register("trident_ownership", b -> b
+            .persistent(TridentOwnership.CODEC).networkSynchronized(TridentOwnership.STREAM_CODEC)
         );
 
         /**

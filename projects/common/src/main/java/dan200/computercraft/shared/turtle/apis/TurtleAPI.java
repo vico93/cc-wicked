@@ -72,7 +72,7 @@ import java.util.Optional;
  * throwing with [`turtle.use`]. Their melee attacks use the normal turtle reach of 1.5 blocks from just inside the
  * attacking face.
  * A mace deals 6 base damage without a smash bonus. A melee trident deals 9. Throwing transfers a non-Loyalty trident
- * to its projectile; Loyalty and Riptide throws are rejected until Loyalty recovery is supported.
+ * to its projectile; Loyalty returns to the turtle's original side when it is available.
  * Spears jab a single target without a charge bonus or the extended reach of a player's spear.
  * Base damage is 2 for copper, 3 for iron, 1 for gold, 4 for diamond and 5 for netherite.
  * <p>
@@ -268,8 +268,9 @@ public class TurtleAPI implements ILuaAPI {
      * <p>
      * With an empty crossbow, one call loads an arrow or firework rocket from the selected slot. With a loaded
       * crossbow, one call fires the stored ammunition. Aim with `elevation` on the firing call. Supplying `power`
-      * prevents the crossbow from loading or firing. A trident can be thrown with `elevation`; Riptide and Loyalty
-      * tridents are rejected. A successful non-Loyalty throw transfers the trident to its projectile. Channeling
+       * prevents the crossbow from loading or firing. A trident can be thrown with `elevation`; Riptide tridents are
+       * rejected. A successful throw transfers the trident to its projectile, and Loyalty returns it to the turtle.
+       * Channeling
       * remains active through vanilla trident hit processing.
      * <p>
       * Equipped shears can shear a sheep and collect its wool in the turtle's inventory. Omit both aiming options.

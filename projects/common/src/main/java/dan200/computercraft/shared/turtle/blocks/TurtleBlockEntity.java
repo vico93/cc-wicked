@@ -26,6 +26,7 @@ import dan200.computercraft.shared.config.Config;
 import dan200.computercraft.shared.container.BasicContainer;
 import dan200.computercraft.shared.platform.PlatformHelper;
 import dan200.computercraft.shared.turtle.core.TurtleBrain;
+import dan200.computercraft.shared.turtle.upgrades.TurtleTridentRecovery;
 import dan200.computercraft.shared.turtle.inventory.TurtleMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -122,6 +123,7 @@ public class TurtleBlockEntity extends AbstractComputerBlockEntity implements Ba
     @Override
     protected void serverTick() {
         super.serverTick();
+        TurtleTridentRecovery.register(this);
         brain.update();
         if (inventoryChanged) {
             var computer = getServerComputer();
@@ -140,7 +142,10 @@ public class TurtleBlockEntity extends AbstractComputerBlockEntity implements Ba
 
     @Override
     public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
-        if (!hasMoved()) super.preRemoveSideEffects(blockPos, blockState);
+        if (!hasMoved()) {
+            TurtleTridentRecovery.onRemoved(this);
+            super.preRemoveSideEffects(blockPos, blockState);
+        }
     }
 
     @Override

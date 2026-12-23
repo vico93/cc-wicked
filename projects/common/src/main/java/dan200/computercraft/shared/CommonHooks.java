@@ -13,6 +13,7 @@ import dan200.computercraft.shared.lectern.CustomLecternBlock;
 import dan200.computercraft.shared.peripheral.monitor.MonitorWatcher;
 import dan200.computercraft.shared.util.DropConsumer;
 import dan200.computercraft.shared.util.TickScheduler;
+import dan200.computercraft.shared.turtle.upgrades.TurtleTridentRecovery;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -57,6 +58,7 @@ public final class CommonHooks {
     public static void onServerTickStart(MinecraftServer server) {
         ServerContext.get(server).tick();
         TickScheduler.tick();
+        TurtleTridentRecovery.tick(server);
     }
 
     public static void onServerTickEnd() {

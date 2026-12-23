@@ -8,6 +8,7 @@ import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.turtle.TurtleCommandResult;
 import dan200.computercraft.api.turtle.TurtleUseOptions;
+import dan200.computercraft.api.turtle.TurtleSide;
 import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +22,9 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import dan200.computercraft.shared.turtle.core.PendingTridentFlight;
+import dan200.computercraft.shared.turtle.core.TurtleBrain;
+import dan200.computercraft.shared.ModRegistry;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,6 +38,7 @@ final class TurtleTrident {
 
     static TurtleTool.Action throwTrident(
         ITurtleAccess turtle,
+        TurtleSide side,
         MutableUpgradeHandle<ITurtleUpgrade> handle,
         ItemStackTemplate original,
         ServerPlayer player,
@@ -46,9 +51,7 @@ final class TurtleTrident {
         if (hasEnchantment(level, stack, Enchantments.RIPTIDE)) {
             return TurtleTool.Action.failure("Riptide tridents cannot be thrown");
         }
-        if (hasEnchantment(level, stack, Enchantments.LOYALTY)) {
-            return TurtleTool.Action.failure("Loyalty tridents are not supported for throwing yet");
-        }
+        var loyalty = hasEnchantment(level, stack, Enchantments.LOYALTY);
         if (options.power().isPresent()) {
             return TurtleTool.Action.failure("Tridents do not support power");
         }
@@ -79,6 +82,14 @@ final class TurtleTrident {
 
             // The projectile now owns the only physical trident. Do not let the generic
             // write-back path restore the mutated hand stack to the turtle.
+            if (loyalty) {
+                var flight = UUID.randomUUID();
+                var owner = (TurtleBrain) turtle;
+                var marker = new TridentOwnership(owner.getTurtleUuid(), flight, side.ordinal());
+                var pickup = spawned.get(0).getPickupItemStackOrigin();
+                pickup.set(ModRegistry.DataComponents.TRIDENT_OWNERSHIP.get(), marker);
+                owner.addTridentFlight(new PendingTridentFlight(flight, spawned.get(0).getUUID(), marker.side(), PendingTridentFlight.State.OUT));
+            }
             handle.remove();
             return TurtleTool.Action.transferred();
         } catch (RuntimeException e) {
