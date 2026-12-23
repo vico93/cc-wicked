@@ -1,0 +1,5 @@
+{
+    "type": "computercraft:tool",
+    "adjective": "Test",
+    "item": "minecraft:compass"
+}

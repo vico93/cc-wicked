@@ -14,6 +14,7 @@ import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.turtle.TurtleToolBuilder;
 import dan200.computercraft.api.turtle.TurtleToolDurability;
+import dan200.computercraft.api.turtle.TurtleVerb;
 import dan200.computercraft.client.turtle.TurtleShulkerModel;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.platform.PlatformHelper;
@@ -37,6 +38,7 @@ import static dan200.computercraft.api.turtle.TurtleToolBuilder.tool;
 class TurtleUpgradeProvider {
     private static final ResourceKey<ITurtleUpgrade> SPEAKER = id("speaker");
     private static final ResourceKey<ITurtleUpgrade> CRAFTING_TABLE = vanilla("crafting_table");
+    private static final ResourceKey<ITurtleUpgrade> BOW = vanilla("bow");
     private static final ResourceKey<ITurtleUpgrade> WIRELESS_MODEM_NORMAL = id("wireless_modem_normal");
     private static final ResourceKey<ITurtleUpgrade> WIRELESS_MODEM_ADVANCED = id("wireless_modem_advanced");
 
@@ -79,6 +81,12 @@ class TurtleUpgradeProvider {
         upgrades.register(CRAFTING_TABLE, new TurtleCraftingTable(Ingredient.of(Items.CRAFTING_TABLE)));
         upgrades.register(WIRELESS_MODEM_NORMAL, new TurtleModem(Ingredient.of(ModRegistry.Items.WIRELESS_MODEM_NORMAL.get()), false));
         upgrades.register(WIRELESS_MODEM_ADVANCED, new TurtleModem(Ingredient.of(ModRegistry.Items.WIRELESS_MODEM_ADVANCED.get()), true));
+
+        tool(BOW, Items.BOW)
+            .verbs(TurtleVerb.USE)
+            .allowEnchantments()
+            .consumeDurability(TurtleToolDurability.WHEN_ENCHANTED)
+            .register(upgrades);
 
         for (var set : TOOL_SETS) {
             for (var type : TOOL_TYPES) {
@@ -123,6 +131,7 @@ class TurtleUpgradeProvider {
 
         out.accept(WIRELESS_MODEM_NORMAL.identifier(), createModemModel("normal"));
         out.accept(WIRELESS_MODEM_ADVANCED.identifier(), createModemModel("advanced"));
+        out.accept(BOW.identifier(), ItemUpgradeModel.unbaked());
 
         for (var set : TOOL_SETS) {
             for (var type : TOOL_TYPES) {

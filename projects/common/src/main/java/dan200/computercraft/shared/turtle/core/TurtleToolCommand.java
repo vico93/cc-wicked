@@ -7,23 +7,23 @@ package dan200.computercraft.shared.turtle.core;
 
 import dan200.computercraft.api.turtle.*;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import java.util.Locale;
 
 public class TurtleToolCommand implements TurtleCommand {
     private final TurtleVerb verb;
     private final InteractDirection direction;
     private final @Nullable TurtleSide side;
+    private final TurtleUseOptions options;
 
     public TurtleToolCommand(TurtleVerb verb, InteractDirection direction, @Nullable TurtleSide side) {
+        this(verb, direction, side, TurtleUseOptions.DEFAULT);
+    }
+
+    private TurtleToolCommand(TurtleVerb verb, InteractDirection direction, @Nullable TurtleSide side, TurtleUseOptions options) {
         this.verb = verb;
         this.direction = direction;
         this.side = side;
+        this.options = options;
     }
-
-    private static final Logger LOG = LoggerFactory.getLogger(TurtleToolCommand.class);
 
     @Override
     public TurtleCommandResult execute(ITurtleAccess turtle) {
@@ -34,7 +34,7 @@ public class TurtleToolCommand implements TurtleCommand {
             var upgrade = turtle.getUpgrade(side);
             if (upgrade == null || !upgrade.getUpgrade().getUpgradeType().isTool()) continue;
 
-            var result = upgrade.getUpgrade().useTool(turtle, side, upgrade, verb, direction.toWorldDir(turtle));
+            var result = upgrade.getUpgrade().useTool(turtle, side, upgrade, verb, direction.toWorldDir(turtle), options);
             if (result.isSuccess()) {
                 switch (side) {
                     case LEFT -> turtle.playAnimation(TurtleAnimation.SWING_LEFT_TOOL);
@@ -50,7 +50,7 @@ public class TurtleToolCommand implements TurtleCommand {
             if (turtle.isRemoved()) break;
         }
         return firstFailure != null ? firstFailure
-            : TurtleCommandResult.failure("No tool to " + verb.name().toLowerCase(Locale.ROOT) + " with");
+            : TurtleCommandResult.failure("No tool to " + verb.getSerializedName() + " with");
     }
 
     public static TurtleToolCommand attack(InteractDirection direction, @Nullable TurtleSide side) {
@@ -62,6 +62,10 @@ public class TurtleToolCommand implements TurtleCommand {
     }
 
     public static TurtleToolCommand use(InteractDirection direction, @Nullable TurtleSide side) {
-        return new TurtleToolCommand(TurtleVerb.USE, direction, side);
+        return use(direction, side, TurtleUseOptions.DEFAULT);
+    }
+
+    public static TurtleToolCommand use(InteractDirection direction, @Nullable TurtleSide side, TurtleUseOptions options) {
+        return new TurtleToolCommand(TurtleVerb.USE, direction, side, options);
     }
 }

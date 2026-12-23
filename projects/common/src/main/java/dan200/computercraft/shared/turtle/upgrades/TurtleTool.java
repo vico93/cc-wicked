@@ -21,6 +21,7 @@ import dan200.computercraft.shared.util.DropConsumer;
 import dan200.computercraft.shared.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
@@ -38,6 +39,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -49,7 +51,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jspecify.annotations.Nullable;
 
-import java.util.function.Function;
+import java.util.function.Supplier;
 
 public class TurtleTool extends AbstractTurtleUpgrade {
     public static final MapCodec<TurtleTool> CODEC = TurtleToolSpec.CODEC.xmap(TurtleTool::new, x -> x.spec);
@@ -87,8 +89,9 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         return new ItemStackTemplate(item.item(), 1, upgradeData);
     }
 
-    private void setToolStack(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, ItemStack stack) {
-        // If the turtle has been removed, then don't write back the item.
+    private void setToolStack(
+        ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, ItemStack tool, DataComponentMap components, ItemStack stack
+    ) {
         if (turtle.isRemoved()) return;
 
         var oldStack = upgrade.getItem().create();
@@ -97,16 +100,23 @@ public class TurtleTool extends AbstractTurtleUpgrade {
             case WHEN_ENCHANTED -> isEnchanted(oldStack);
             case ALWAYS -> true;
         };
-        if (!useDurability) return;
 
-        // If the tool has broken, remove the upgrade!
         if (stack.isEmpty()) {
-            upgrade.remove();
-            return;
+            // Vanilla sets damage to the maximum before shrinking a broken tool to zero. Only restore that
+            // private working copy. A tool transferred elsewhere (e.g. to an item frame) must leave the turtle.
+            var broke = tool.isEmpty() && oldStack.isDamageableItem()
+                && components.getOrDefault(DataComponents.DAMAGE, 0) >= oldStack.getMaxDamage();
+            if (useDurability || !broke) {
+                upgrade.remove();
+                return;
+            }
+            tool.setCount(1);
+            stack = tool;
         }
 
-        // If the tool has changed, no clue what's going on.
-        if (!getCraftingIngredient().test(stack) || !isItemSuitable(stack)) return;
+        if (!getCraftingIngredient().test(stack)) return;
+        if (!useDurability) stack.copyFrom(DataComponents.DAMAGE, oldStack);
+        if (!isItemSuitable(stack)) return;
 
         // Early return if the item hasn't changed to avoid redundant syncs with the client.
         if (ItemStack.matches(stack, oldStack)) return;
@@ -114,25 +124,33 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         upgrade.setItem(stack);
     }
 
-    private <T> T withEquippedItem(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, Direction direction, Function<TurtlePlayer, T> action) {
-        var turtlePlayer = TurtlePlayer.getWithPosition(turtle, turtle.getPosition(), direction);
-        turtlePlayer.loadInventory(upgrade.getItem().create());
-
-        var result = action.apply(turtlePlayer);
-
-        setToolStack(turtle, upgrade, turtlePlayer.player().getItemInHand(InteractionHand.MAIN_HAND));
-        turtlePlayer.player().getInventory().clearContent();
-
-        return result;
+    @Override
+    public TurtleCommandResult useTool(ITurtleAccess turtle, TurtleSide side, MutableUpgradeHandle<ITurtleUpgrade> handle, TurtleVerb verb, Direction direction) {
+        return useTool(turtle, side, handle, verb, direction, TurtleUseOptions.DEFAULT);
     }
 
     @Override
-    public TurtleCommandResult useTool(ITurtleAccess turtle, TurtleSide side, MutableUpgradeHandle<ITurtleUpgrade> handle, TurtleVerb verb, Direction direction) {
-        return switch (verb) {
-            case ATTACK -> attack(turtle, handle, direction);
-            case DIG -> dig(turtle, handle, direction);
-            case USE -> use(turtle, handle, direction);
-        };
+    public TurtleCommandResult useTool(ITurtleAccess turtle, TurtleSide side, MutableUpgradeHandle<ITurtleUpgrade> handle, TurtleVerb verb, Direction direction, TurtleUseOptions options) {
+        if (!spec.verbs().contains(verb)) return TurtleCommandResult.failure("This tool cannot " + verb.getSerializedName());
+
+        var tool = handle.getItem().create();
+        // Keep the live component view: getComponents() on a zero-count stack would return an empty map.
+        var components = tool.getComponents();
+        var turtlePlayer = TurtlePlayer.getWithPosition(turtle, turtle.getPosition(), direction);
+        var player = turtlePlayer.player();
+        turtlePlayer.loadInventory(tool);
+        try {
+            var result = switch (verb) {
+                case ATTACK -> attack(turtle, turtlePlayer, direction);
+                case DIG -> dig(turtle, turtlePlayer, direction);
+                case USE -> use(turtle, turtlePlayer, direction, options);
+            };
+            setToolStack(turtle, handle, tool, components, player.getMainHandItem());
+            return result;
+        } finally {
+            if (player.isUsingItem()) player.stopUsingItem();
+            player.getInventory().clearContent();
+        }
     }
 
     protected TurtleCommandResult checkBlockBreakable(Level world, BlockPos pos, TurtlePlayer player) {
@@ -148,17 +166,13 @@ public class TurtleTool extends AbstractTurtleUpgrade {
     /**
      * Attack an entity.
      *
-     * @param turtle    The current turtle.
-     * @param upgrade   The currently equipped upgrade.
-     * @param direction The direction we're attacking in.
+     * @param turtle       The current turtle.
+     * @param turtlePlayer The fake player holding the tool.
+     * @param direction    The direction we're attacking in.
      * @return Whether an attack occurred.
      */
-    private TurtleCommandResult attack(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, Direction direction) {
-        // Create a fake player, and orient it appropriately
+    private TurtleCommandResult attack(ITurtleAccess turtle, TurtlePlayer turtlePlayer, Direction direction) {
         var world = turtle.getLevel();
-        var position = turtle.getPosition();
-
-        final var turtlePlayer = TurtlePlayer.getWithPosition(turtle, position, direction);
 
         // See if there is an entity present
         var player = turtlePlayer.player();
@@ -167,9 +181,6 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         var hit = WorldUtil.clip(world, turtlePos, rayDir, 1.5, null);
         var attacked = false;
         if (hit instanceof EntityHitResult entityHit) {
-            // Load up the turtle's inventory
-            turtlePlayer.loadInventory(upgrade.getItem().create());
-
             var hitEntity = entityHit.getEntity();
 
             // Start claiming entity drops
@@ -185,10 +196,6 @@ public class TurtleTool extends AbstractTurtleUpgrade {
 
             // Stop claiming drops
             TurtleUtil.stopConsuming(turtle);
-
-            // Put everything we collected into the turtles inventory.
-            setToolStack(turtle, upgrade, player.getItemInHand(InteractionHand.MAIN_HAND));
-            player.getInventory().clearContent();
         }
 
         return attacked ? TurtleCommandResult.success() : TurtleCommandResult.failure("Nothing to attack here");
@@ -261,30 +268,45 @@ public class TurtleTool extends AbstractTurtleUpgrade {
         return true;
     }
 
-    private TurtleCommandResult dig(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, Direction direction) {
+    private TurtleCommandResult dig(ITurtleAccess turtle, TurtlePlayer turtlePlayer, Direction direction) {
         var level = (ServerLevel) turtle.getLevel();
+        var blockPosition = turtle.getPosition().relative(direction);
+        if (level.isEmptyBlock(blockPosition) || WorldUtil.isLiquidBlock(level, blockPosition)) {
+            return TurtleCommandResult.failure("Nothing to dig here");
+        }
 
-        return withEquippedItem(turtle, upgrade, direction, turtlePlayer -> {
-            var blockPosition = turtle.getPosition().relative(direction);
-            if (level.isEmptyBlock(blockPosition) || WorldUtil.isLiquidBlock(level, blockPosition)) {
-                return TurtleCommandResult.failure("Nothing to dig here");
-            }
+        var breakable = checkBlockBreakable(level, blockPosition, turtlePlayer);
+        if (!breakable.isSuccess()) return breakable;
 
-            // Check if we can break the block
-            var breakable = checkBlockBreakable(level, blockPosition, turtlePlayer);
-            if (!breakable.isSuccess()) return breakable;
+        DropConsumer.set(level, blockPosition);
+        var broken = !turtlePlayer.isBlockProtected(level, blockPosition) && turtlePlayer.player().gameMode.destroyBlock(blockPosition);
+        TurtleUtil.stopConsuming(turtle);
 
-            // And break it!
-            DropConsumer.set(level, blockPosition);
-            var broken = !turtlePlayer.isBlockProtected(level, blockPosition) && turtlePlayer.player().gameMode.destroyBlock(blockPosition);
-            TurtleUtil.stopConsuming(turtle);
-
-            return broken ? TurtleCommandResult.success() : TurtleCommandResult.failure("Cannot break protected block");
-        });
+        return broken ? TurtleCommandResult.success() : TurtleCommandResult.failure("Cannot break protected block");
     }
 
-    private TurtleCommandResult use(ITurtleAccess turtle, MutableUpgradeHandle<ITurtleUpgrade> upgrade, Direction direction) {
-        return withEquippedItem(turtle, upgrade, direction, turtlePlayer -> TurtleUseCommand.use(turtle, turtlePlayer, direction));
+    private static TurtleCommandResult use(ITurtleAccess turtle, TurtlePlayer turtlePlayer, Direction direction, TurtleUseOptions options) {
+        var player = turtlePlayer.player();
+        if (player.getMainHandItem().getItem() instanceof BowItem bow) {
+            return withSelectedAmmo(turtle, player, () -> TurtleBow.shoot(player, bow, options));
+        }
+        if (!options.isEmpty()) return TurtleCommandResult.failure("This tool does not support aiming");
+        return TurtleUseCommand.use(turtle, turtlePlayer, direction);
+    }
+
+    private static TurtleCommandResult withSelectedAmmo(ITurtleAccess turtle, ServerPlayer player, Supplier<TurtleCommandResult> action) {
+        // Only the weapon is loaded. Give vanilla exactly one stack to select from and let it handle consumption.
+        var inventory = turtle.getInventory();
+        var slot = turtle.getSelectedSlot();
+        var selected = inventory.getItem(slot);
+        player.setItemInHand(InteractionHand.OFF_HAND, selected.copy());
+        var result = action.get();
+        var remainder = player.getOffhandItem();
+        if (!turtle.isRemoved() && !ItemStack.matches(selected, remainder)) {
+            inventory.setItem(slot, remainder);
+            inventory.setChanged();
+        }
+        return result;
     }
 
     private static boolean isTriviallyBreakable(BlockGetter reader, BlockPos pos, BlockState state) {

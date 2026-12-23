@@ -1,0 +1,260 @@
+<!--
+SPDX-FileCopyrightText: 2026 Vinícius Pontin
+
+SPDX-License-Identifier: MPL-2.0
+-->
+
+# Brief: vanilla weapon upgrades + `detectEntity` (sprint plan, review first)
+
+## Context
+
+CC:Wicked is an AI-assisted fork of CC:Tweaked for Minecraft 26.4.1 (Fabric
+priority, NeoForge best effort). Version 1.130.1 shipped opt-in chunk
+loading. This sprint expands robot (turtle) upgrades to vanilla weapons and
+adds entity detection. It is the owner's own long-standing request (2023
+addon post, 2025 fork thread), now being implemented in his fork.
+
+**Provider constraint:** the executor model may have a 100-turn session cap
+(this already bit the chunk-loading slice). This sprint is therefore sliced
+so each slice fits comfortably in one session, with its own acceptance run
+and commit. Write progress/report notes early and often; if you approach
+the cap, stop at a clean checkpoint and report state instead of pushing on.
+
+## Workflow (review first — do not skip)
+
+1. **Slice 0 (review) is done** (2026-12-22, Xingchi Astra). Its findings
+   were adjudicated by the owner and Muse; the decisions below are final.
+2. Each implementation slice: implement, run the acceptance list, append an
+   execution report to this brief, leave everything **uncommitted/unpushed**
+   for Muse's diff review. One slice per session.
+
+## Decisions (owner-approved 2026-12-22; do not relitigate)
+
+- **Options-table API** for parameterized actions, keeping today's
+  one-argument shortcut for compatibility:
+
+  ```lua
+  turtle.use()                                       -- defaults
+  turtle.use("right")                                -- current shortcut
+  turtle.use({ side = "right", power = 1, elevation = 15 })
+  ```
+
+  Contract: `side` ∈ `"left" | "right" | "inventory"` (omitted = automatic
+  left-then-right, first success wins, as today); `power` finite, 0.1–1,
+  default 1; `elevation` finite degrees, −90–90, default 0, **positive =
+  up**. `useUp()`/`useDown()` keep fixed vertical direction and reject an
+  explicit `elevation`; `power` allowed where applicable. Invalid types/
+  ranges raise Lua errors; operational failures (no ammo etc.) return
+  `false, reason`. A tool that cannot honor explicit aiming options fails
+  without acting, so automatic dispatch can try the other side.
+- **Ranged actions live in `use()`, melee in `attack()`.** Bow/crossbow:
+  `use()` only. Trident: melee `attack()`, throw `use()`. Spear/mace:
+  `attack()` only. Shears: `use()` only.
+- **Ammo comes from the selected inventory slot only.** No scanning other
+  slots; the Lua script manages swapping. Implementation: weapon in the
+  fake player's main hand, only the selected stack in the offhand; use
+  vanilla projectile selection/consumption (Infinity, tipped/spectral
+  arrows, rockets), sync the remainder back, never decrement twice.
+- **Bow timing:** one turtle action (8-tick animation) simulates the draw
+  at the requested `power` (nearest valid vanilla draw duration via
+  `BowItem.getPowerForTime()` curve). Robots therefore shoot faster than a
+  player's 20-tick full draw — accepted, document it. A successful call
+  means a shot was fired, hit or miss.
+- **Crossbow:** two `use()` calls — load from selected slot, then fire
+  (second call works even if the selected slot changed). No `power`. Use
+  vanilla `CHARGED_PROJECTILES` state (26.4.1 loads in
+  `CrossbowItem.onUseTick()`, not `releaseUsing()`). Support arrows and
+  firework rockets; preserve Multishot/Piercing via vanilla firing.
+  Expose `charged` boolean in `getEquippedLeft()`/`getEquippedRight()`.
+- **Trident throwing is its own slice (5).** Melee ships in slice 3.
+  Throw semantics (slice 5): successful throw removes the upgrade and
+  transfers the actual item to the projectile; Loyalty return restores
+  the original side if free, else inventory, else drop; never duplicate
+  or overwrite a replacement; Riptide throws rejected initially.
+- **Spear:** base-damage jab via `attack()` first, five material tiers
+  (copper/iron/golden/diamond/netherite), existing turtle reach (document
+  the simplification vs. vanilla spear range). No kinetic charge bonus.
+- **Mace:** ordinary melee damage only, no smash bonus. Configure/test
+  damage explicitly — generic multiplier defaults to 3.0.
+- **Shears in, fishing rod deferred** (bobber dies when the fake player
+  inventory is cleared; needs its own ownership slice later).
+- **Durability:** spears inherit material `TOOL_SETS` rules; shears follow
+  iron-tier rules; bow/crossbow/mace/trident are enchantable with
+  `WHEN_ENCHANTED` consumption.
+- **`detectEntity[Up/Down]`** returns `true, { name, distance, isPlayer,
+  tamed }` on success, `false` otherwise. Optional range: default 1.5
+  blocks, max 16, finite > 0. Same origin/orientation as `attack()`,
+  nearest intersected alive/pickable entity, block shapes obstruct (fluids
+  don't), never load chunks. Reuse `WorldUtil.clip()` and
+  `VanillaDetailRegistries.ENTITY`; `TamableAnimal.isTame()` for `tamed`.
+  Health/display names wait for a future `inspectEntity()`.
+- **Guarded attack** (`attack({ guard = true })`) is a **follow-up**, not
+  this sprint. Note the known limitation: detect and attack are separate
+  commands, so detection alone cannot guarantee friendly-fire safety.
+- Command-computer retirement remains deferred; not part of this sprint.
+
+## Codebase findings the implementation must respect (from slice 0)
+
+- **Item-state persistence bug:** `TurtleTool.setToolStack()` early-returns
+  when durability is not consumed, blocking *all* write-back of the
+  equipped item. Separate durability consumption from state persistence:
+  preserve the damage value when the tier prevents wear, but persist
+  legitimate component changes and item transfers (crossbow charged state,
+  thrown trident). `MutableUpgradeHandle.setItem()` already supports this.
+- **Verb capabilities:** `TurtleToolBuilder`/`TurtleToolSpec` default to
+  damage multiplier 3.0, unrestricted block breaking, no enchantments,
+  `NEVER` durability, and `useTool()` dispatches ATTACK/DIG/USE to every
+  tool. Add explicit per-upgrade verb capabilities (spec or extensible
+  mechanism) so a bow gains no digging/melee. Preserve datapack defaults.
+- **Dispatch:** parse string-or-table via `IArguments`/`ObjectLuaTable`
+  (HTTP precedent), convert to an immutable Java value before queuing,
+  carry it through `TurtleToolCommand`. Keep the public
+  `ITurtleUpgrade.useTool(...)` signature compatible for third parties
+  (optional extension or overload). Six Kotlin GameTest calls pass
+  `Optional` directly to `use()`/`useDown()` — adapt or keep a helper.
+- **Charged-item cleanup:** `TurtleTool.withEquippedItem()` clears the fake
+  player inventory but does not stop an ongoing item use. Charged handling
+  must leave the cached fake player clean on success and failure; never
+  hold fake-player inventory state across ticks.
+- **Datagen per slice:** upgrade registration + generated JSON, model
+  registration + resource JSON, adjective translations (datagen fails
+  without them), tags, durability, turtle module docs. `ItemUpgradeModel`
+  is the starting point. Ranged kills drop loot at impact, not captured by
+  the melee `DropConsumer` — document.
+
+## Slicing (one slice per session; commit between slices)
+
+1. **Slice 1 — options-table plumbing + bow.** Parse
+   `{ side, power, elevation }` alongside the shortcut; verb capabilities;
+   item-state persistence fix; isolated selected-slot ammo; bow upgrade
+   (draw-and-fire in one action). Everything else reuses this.
+2. **Slice 2 — crossbow.** Load/fire state machine, `charged` detail,
+   ammo variants (arrows + rockets), Multishot/Piercing, persistence
+   across unequip/re-equip.
+3. **Slice 3 — mace, spear (5 tiers), melee trident, shears.**
+4. **Slice 4 — `detectEntity[Up/Down]`.** Independent; may run earlier.
+5. **Slice 5 — trident throwing** (ownership, Loyalty return, recovery).
+Later, separate briefs: fishing rod, kinetic spear, guarded attack.
+
+## Acceptance criteria (every implementation slice)
+
+Run and report, in order:
+
+1. `:common:runData` as a **separate invocation first** whenever
+   registrations/models/tags/translations change; never in the same
+   invocation as `assemble` (implicit-dependency failure).
+2. `./gradlew assemble` (both loaders)
+3. `./gradlew :core:test`
+4. Fabric and NeoForge `runGametest` — all required GameTests pass; known
+   optional failures are the baseline (`loot_test.chest_contains_disk`,
+   `turtle_test.place_use_reach_limit`, NeoForge-only
+   `inventory_test.brewing_stand_item_limit`), anything beyond is a
+   regression.
+5. `git diff --check`
+6. REUSE lint scoped to tracked + newly added files (never the gitignored
+   personal OpenCode files). New files: MPL-2.0, copyright
+   "Vinícius Pontin". Substantively modified files gain a second
+   `SPDX-FileCopyrightText: 2026 Vinícius Pontin` line. Never alter
+   existing SPDX lines.
+
+Required GameTest coverage per slice, following the `turtle.use()` slice's
+patterns. Slice 1 at minimum: shortcut/`"inventory"`/automatic/explicit
+side compatibility, options table parsing, invalid values (NaN, infinity,
+bad side, malformed table), bow fires consuming from the selected slot,
+empty/wrong selected slot fails even with arrows elsewhere, elevation and
+power affect trajectory, enchanted-bow ammo consumption (Infinity),
+unenchanted bow state persistence. For projectiles assert spawn, initial
+trajectory and inventory changes promptly — no flaky long-distance impact
+assertions.
+
+## Guardrails
+
+- Do not change Minecraft/NeoForge/Fabric versions (NeoForge stays
+  26.4.1.3-beta; the .4 permission refactor is a separate slice).
+- Do not commit or push. Leave everything in the working tree for review.
+- Append an execution report to this brief after each slice: file-by-file
+  summary, decisions taken, acceptance results. Write it early.
+- Existing scripts must keep working: `turtle.use()`, `turtle.use("left")`,
+  `turtle.attack()`, `turtle.attack("left")` unchanged in behavior.
+- Update `@LuaFunction` javadoc and turtle module docs for every API
+  change.
+
+## Slice 1 execution report — 2026-12-22
+
+Work started on branch `26.4` with the brief as the only untracked file.
+Scope: `use` options and dispatch, tool capabilities, item write-back,
+selected-slot ammunition, and the bow. Later slices are excluded. Changes
+stay local, uncommitted and unpushed for review.
+
+### Changes and decisions
+
+- `TurtleAPI.java` (including module and Lua function docs) reads the side
+  shortcut or a table while the arguments are live. Unknown fields, invalid
+  numbers and vertical elevation raise Lua errors. Explicit aiming with
+  `side = "inventory"` returns a failure before using the item.
+- `TurtleUseOptions.java`, `ITurtleUpgrade.java`, `TurtleToolCommand.java`:
+  immutable optional numbers preserve the distinction between omitted
+  options and explicit defaults. A default overload protects existing
+  upgrades from unsupported aiming requests and delegates ordinary calls.
+- `TurtleVerb.java`, `TurtleToolBuilder.java`, `TurtleToolSpec.java`: added
+  optional `verbs` to tool data. Omitting it retains all three actions.
+- `TurtleUpgradeProvider.java` and `LanguageProvider.java`: registered
+  `minecraft:bow` as a use-only, enchantable `when_enchanted` tool with
+  an item model and the English adjective “Archery”. Vanilla checks the
+  `minecraft:arrows` tag, so the bow needs no custom ammo or digging tag.
+- `TurtleTool.java` checks verb support, separates item write-back from
+  wear, and stops active use and clears the cached player in `finally`.
+  The item's live component view distinguishes a tool that used its final
+  point of durability from one transferred to another inventory or entity.
+  Transferred items keep their original components.
+  Ranged use copies only the selected stack to the offhand and writes back
+  the vanilla remainder. `TurtleBow.java` starts use through the game mode,
+  rounds power using `BowItem.getPowerForTime`, and releases immediately.
+- Generated `data/minecraft/computercraft/turtle_upgrade/bow.json` and
+  `assets/minecraft/computercraft/turtle_upgrade/bow.json` define the tool
+  and model. `data/computercraft/{recipe,advancement/recipes/redstone}/turtle_normal/minecraft/bow.json`
+  supplies the recipe and unlock. `assets/computercraft/lang/en_us.json`
+  includes the new adjective. No generated file was edited by hand.
+- `Turtle_Test.kt` migrates the six direct calls and adds immediate checks
+  of spawn, velocity, slot isolation, cleanup, Infinity, arrow variants,
+  damage and unequipping. Separate tests check an item-frame transfer and
+  melee dispatch with a bow and sword. `turtle_test.use_options.lua` runs
+  in CraftOS to check the public calls, invalid Lua values and which tool acts.
+  Test-only `cctest/computercraft/turtle_upgrade/compass.json` exercises
+  write-back by binding an ordinary non-wearing tool to a lodestone.
+- `TurtlePlayer.java`: the first Fabric trajectory test showed `useUp`
+  launching downward. In 26.4.1 `Entity.setXRot` clamps the old 270° pitch
+  to +90°. The fake player now uses -90° for up and +90° for down.
+
+SOURCE-VERIFIED: the local 26.4.1 Minecraft classes confirm offhand-first
+projectile selection, the minimum firing power, and the boolean release
+result on `BowItem`. The external documentation index ends at 26.3.
+
+### Acceptance
+
+After the first Fabric run caught the upward pitch issue, the full list
+was repeated in order. Minecraft and loader versions are unchanged.
+
+| Check | Final result |
+| --- | --- |
+| `./gradlew :common:runData` | Passed separately. The repeat generated no further changes on either loader. |
+| `./gradlew assemble` | Passed for both loaders. Verified the bow classes and all four bow JSONs in both local jars. |
+| `./gradlew :core:test` | Passed. 1,643 tests reported, 15 skipped, zero errors or failures. The repeat was up to date. |
+| `./gradlew :fabric:runGametest` | Passed. All required tests passed in the 133-test run. Only `loot_test.chest_contains_disk` failed (optional). |
+| `./gradlew :forge:runGametest` | Passed on NeoForge 26.4.1.3-beta. All required tests passed in the 133-test run. Optional failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed. Git warned about LF/CRLF conversion for generated `en_us.json`. Untracked files were checked separately for whitespace and JSON syntax. |
+| Scoped REUSE | Passed for 2,505 files. Used `git ls-files -z --cached --others --exclude-standard`, copied the working files to a temporary Git repository and ran `pipx run pre-commit run reuse --all-files` there. Only the temporary copy was indexed. Generated files and test upgrade JSON use the existing `REUSE.toml` annotations. |
+
+Both XML reports mark `bow_trajectory`, `bow_infinity`, `bow_preserves_item`,
+`bow_cannot_attack`, `use_options`, `use_persists_tool_components` and
+`use_transfers_tool` successful. The optional `turtle_test.place_use_reach_limit`
+also passed on both final runs. Tests inspect arrows on the firing tick;
+long-distance hits and in-client model appearance were not tested.
+
+Extra checks: `:common:luaJavadoc`, `:common-api:checkstyleMain` and
+`:common:compileTestModKotlin` passed. The generated turtle docs include
+the new parameters, example and bow behavior. `:common:checkstyleMain`
+still reports four existing findings in
+`CommandPermission.java` and `PermissionRegistry.java`; `:common:spotlessKotlinCheck`
+still reports `Computer_Test.kt`. These match the earlier chunk-loading
+report and the three files are untouched.

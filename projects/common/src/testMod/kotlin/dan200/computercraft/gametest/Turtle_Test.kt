@@ -14,9 +14,11 @@ import dan200.computercraft.api.detail.VanillaDetailRegistries
 import dan200.computercraft.api.lua.ObjectArguments
 import dan200.computercraft.api.turtle.ITurtleUpgrade
 import dan200.computercraft.api.turtle.TurtleSide
+import dan200.computercraft.api.turtle.TurtleUseOptions
 import dan200.computercraft.api.upgrades.UpgradeHandle
 import dan200.computercraft.core.apis.PeripheralAPI
 import dan200.computercraft.core.apis.TermAPI
+import dan200.computercraft.core.metrics.MetricsObserver
 import dan200.computercraft.gametest.api.*
 import dan200.computercraft.gametest.core.TestHooks
 import dan200.computercraft.impl.TurtleUpgrades
@@ -31,9 +33,13 @@ import dan200.computercraft.shared.peripheral.monitor.MonitorBlock
 import dan200.computercraft.shared.peripheral.monitor.MonitorEdgeState
 import dan200.computercraft.shared.turtle.apis.TurtleAPI
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity
+import dan200.computercraft.shared.turtle.core.InteractDirection
 import dan200.computercraft.shared.turtle.core.TurtleAccessInternal
 import dan200.computercraft.shared.turtle.core.TurtleBrain
 import dan200.computercraft.shared.turtle.core.TurtleCraftCommand
+import dan200.computercraft.shared.turtle.core.TurtleEquipCommand
+import dan200.computercraft.shared.turtle.core.TurtlePlayer
+import dan200.computercraft.shared.turtle.core.TurtleToolCommand
 import dan200.computercraft.shared.turtle.inventory.TurtleMenu
 import dan200.computercraft.shared.turtle.inventory.UpgradeSlot
 import dan200.computercraft.shared.turtle.items.TurtleItem
@@ -47,17 +53,21 @@ import net.minecraft.client.gui.components.inventory.SlotGroup
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.input.MouseButtonInfo
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.component.DataComponentPatch
 import net.minecraft.core.component.DataComponents
 import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.EntityTypes
+import net.minecraft.world.entity.decoration.ItemFrame
 import net.minecraft.world.entity.item.PrimedTnt
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
@@ -282,7 +292,7 @@ class Turtle_Test {
      */
     @GameTest
     fun Hoe_dirt(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used hoe") }
+        thenOnComputer { turtle.use(ObjectArguments()).await().assertArrayEquals(true, message = "Used hoe") }
         thenExecute { helper.assertBlockPresent(Blocks.FARMLAND, BlockPos(1, 1, 1)) }
     }
 
@@ -293,7 +303,7 @@ class Turtle_Test {
      */
     @GameTest
     fun Hoe_dirt_below(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.useDown(Optional.empty()).await().assertArrayEquals(true, message = "Used hoe") }
+        thenOnComputer { turtle.useDown(ObjectArguments()).await().assertArrayEquals(true, message = "Used hoe") }
         thenExecute { helper.assertBlockPresent(Blocks.FARMLAND, BlockPos(1, 0, 1)) }
     }
 
@@ -303,7 +313,7 @@ class Turtle_Test {
     @GameTest
     fun Hoe_dirt_distant(helper: GameTestHelper) = helper.sequence {
         thenOnComputer {
-            turtle.use(Optional.empty()).await()
+            turtle.use(ObjectArguments()).await()
                 .assertArrayEquals(false, "Cannot use item here", message = "Used hoe")
         }
         thenExecute { helper.assertBlockPresent(Blocks.DIRT, BlockPos(1, 1, 2)) }
@@ -314,7 +324,7 @@ class Turtle_Test {
      */
     @GameTest
     fun Use_shovel(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used shovel") }
+        thenOnComputer { turtle.use(ObjectArguments()).await().assertArrayEquals(true, message = "Used shovel") }
         thenExecute { helper.assertBlockPresent(Blocks.DIRT_PATH, BlockPos(1, 1, 1)) }
     }
 
@@ -335,7 +345,7 @@ class Turtle_Test {
      */
     @GameTest
     fun Use_axe(helper: GameTestHelper) = helper.sequence {
-        thenOnComputer { turtle.use(Optional.empty()).await().assertArrayEquals(true, message = "Used axe") }
+        thenOnComputer { turtle.use(ObjectArguments()).await().assertArrayEquals(true, message = "Used axe") }
         thenExecute { helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, BlockPos(1, 1, 1)) }
     }
 
@@ -345,10 +355,202 @@ class Turtle_Test {
     @GameTest
     fun Use_inventory_bucket(helper: GameTestHelper) = helper.sequence {
         thenOnComputer {
-            turtle.use(Optional.of("inventory")).await().assertArrayEquals(true, message = "Filled bucket")
+            turtle.use(ObjectArguments("inventory")).await().assertArrayEquals(true, message = "Filled bucket")
             assertEquals("minecraft:water_bucket", getTurtleItemDetail()["name"])
         }
         thenExecute { helper.assertBlockPresent(Blocks.AIR, BlockPos(1, 1, 1)) }
+    }
+
+    /** Exercise the actual Lua argument conversions and dispatch, including values Java maps cannot represent. */
+    @GameTest(template = Structures.DEFAULT, timeoutTicks = Timeouts.COMPUTER_TIMEOUT)
+    fun Use_options(helper: GameTestHelper) = helper.sequence {
+        val pos = BlockPos(2, 2, 2)
+        val label = getComputerLabel()
+        thenExecute {
+            helper.setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
+            val block = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+            block.direction = Direction.SOUTH
+            helper.setBlock(pos.south(), Blocks.OAK_LOG)
+            helper.setBlock(pos.above(), Blocks.OAK_LOG)
+            helper.setBlock(pos.below(), Blocks.OAK_LOG)
+            helper.setContainerItem(pos, 0, ItemStack(Items.DIAMOND_AXE))
+            helper.setContainerItem(pos, 1, ItemStack(Items.BOW))
+            helper.setContainerItem(pos, 2, ItemStack(Items.IRON_AXE))
+            helper.setContainerItem(pos, 3, ItemStack(Items.ARROW, 6))
+            block.computerID = 0 // Run the CraftOS test script.
+            block.label = label
+            block.createServerComputer().turnOn()
+        }
+        thenComputerOk()
+        thenExecute {
+            helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, pos.south())
+            helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, pos.above())
+            helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, pos.below())
+        }
+    }
+
+    private fun GameTestHelper.equipTool(stack: ItemStack): TurtleBrain {
+        val pos = BlockPos(2, 2, 2)
+        setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
+        val brain = getBlockEntity(pos, TurtleBlockEntity::class.java).access as TurtleBrain
+        brain.direction = Direction.SOUTH
+        brain.setUpgrade(TurtleSide.LEFT, TurtleUpgrades.instance().get(level.registryAccess(), stack)!!)
+        return brain
+    }
+
+    /** Inspect each shot before the world has a chance to tick the projectile. */
+    @GameTest(template = Structures.DEFAULT)
+    fun Bow_trajectory(helper: GameTestHelper) = helper.immediate {
+        val brain = helper.equipTool(ItemStack(Items.BOW))
+        val player = TurtlePlayer.get(brain).player()
+        brain.selectedSlot = 7
+        brain.inventory.setItem(0, ItemStack(Items.ARROW, 12))
+        brain.inventory.setItem(7, ItemStack(Items.ARROW, 5))
+
+        fun shoot(direction: InteractDirection, power: Double? = null, elevation: Double? = null) {
+            val options = TurtleUseOptions(Optional.ofNullable(power), Optional.ofNullable(elevation))
+            val result = TurtleToolCommand.use(direction, null, options).execute(brain)
+            assertTrue(result.isSuccess, result.errorMessage)
+            assertFalse(player.isUsingItem)
+            assertTrue(player.inventory.isEmpty)
+        }
+
+        shoot(InteractDirection.FORWARD)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertTrue(isCritArrow)
+            assertEquals(3.0, deltaMovement.z, 0.1)
+            assertEquals(0.0, deltaMovement.y, 0.1)
+            discard()
+        }
+        assertEquals(4, brain.getItemSnapshot(7).count)
+
+        shoot(InteractDirection.FORWARD, power = 0.5, elevation = 30.0)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertFalse(isCritArrow)
+            val speed = BowItem.getPowerForTime(12) * 3.0
+            assertEquals(speed, deltaMovement.length(), 0.06)
+            assertEquals(speed / 2, deltaMovement.y, 0.06)
+            assertTrue(deltaMovement.z > 1)
+            discard()
+        }
+        shoot(InteractDirection.FORWARD, elevation = -30.0)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertEquals(-1.5, deltaMovement.y, 0.1)
+            discard()
+        }
+        shoot(InteractDirection.UP, power = 0.1)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertEquals(BowItem.getPowerForTime(3) * 3.0, deltaMovement.y, 0.02)
+            discard()
+        }
+        shoot(InteractDirection.DOWN, power = 1.0)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertEquals(-3.0, deltaMovement.y, 0.1)
+            discard()
+        }
+        assertTrue(brain.inventory.getItem(7).isEmpty)
+        assertEquals(12, brain.inventory.getItem(0).count)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Bow_infinity(helper: GameTestHelper) = helper.immediate {
+        val bow = ItemStack(Items.BOW)
+        bow.enchant(helper.level.registryAccess().getOrThrow(Enchantments.INFINITY), 1)
+        val brain = helper.equipTool(bow)
+        val player = TurtlePlayer.get(brain).player()
+        val command = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT)
+        brain.inventory.setItem(0, ItemStack(Items.ARROW))
+        brain.selectedSlot = 1
+        for (wrong in listOf(ItemStack.EMPTY, ItemStack(Items.DIRT))) {
+            brain.inventory.setItem(1, wrong)
+            val result = command.execute(brain)
+            assertFalse(result.isSuccess)
+            assertNotNull(result.errorMessage)
+            helper.assertEntityNotPresent(EntityTypes.ARROW)
+            assertTrue(ItemStack.matches(wrong, brain.inventory.getItem(1)))
+            assertFalse(player.isUsingItem)
+            assertTrue(player.inventory.isEmpty)
+        }
+        helper.assertUpgradeItem(bow, brain.getUpgrade(TurtleSide.LEFT)!!)
+
+        brain.selectedSlot = 0
+        assertTrue(command.execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.ARROW).discard()
+        assertEquals(1, brain.inventory.getItem(0).count)
+        brain.selectedSlot = 1
+        brain.inventory.setItem(1, ItemStack(Items.SPECTRAL_ARROW))
+        assertTrue(command.execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.SPECTRAL_ARROW).discard()
+        assertTrue(brain.inventory.getItem(1).isEmpty)
+        brain.inventory.setItem(1, ItemStack(Items.TIPPED_ARROW, 3))
+        assertTrue(command.execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertTrue(pickupItemStackOrigin.`is`(Items.TIPPED_ARROW))
+            discard()
+        }
+        assertEquals(2, brain.inventory.getItem(1).count)
+        assertEquals(1, brain.inventory.getItem(0).count)
+        bow.damageValue = 3
+        helper.assertUpgradeItem(bow, brain.getUpgrade(TurtleSide.LEFT)!!)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Bow_preserves_item(helper: GameTestHelper) = helper.immediate {
+        val bow = ItemStack(Items.BOW)
+        bow.damageValue = bow.maxDamage - 1
+        bow.set(DataComponents.CUSTOM_NAME, Component.literal("Lasting bow"))
+        val brain = helper.equipTool(bow)
+        brain.inventory.setItem(0, ItemStack(Items.ARROW))
+        val options = mutableMapOf("side" to "left", "power" to 1.0, "elevation" to 90.0)
+        TurtleAPI(MetricsObserver.discard(), brain).use(ObjectArguments(options))
+        options["elevation"] = -90.0 // The queued command must own a snapshot of the arguments.
+        brain.update()
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertEquals(3.0, deltaMovement.y, 0.1)
+            discard()
+        }
+        helper.assertUpgradeItem(bow, brain.getUpgrade(TurtleSide.LEFT)!!)
+        assertTrue(brain.inventory.getItem(0).isEmpty)
+        assertTrue(TurtleEquipCommand(TurtleSide.LEFT).execute(brain).isSuccess)
+        assertTrue(ItemStack.matches(bow, brain.inventory.getItem(0)))
+    }
+
+    /** Use a test-only tool whose component changes without any durability cost. */
+    @GameTest(template = Structures.DEFAULT)
+    fun Use_persists_tool_components(helper: GameTestHelper) = helper.immediate {
+        val brain = helper.equipTool(ItemStack(Items.COMPASS))
+        helper.setBlock(BlockPos(2, 2, 3), Blocks.LODESTONE)
+        val result = TurtleToolCommand.use(InteractDirection.FORWARD, null).execute(brain)
+        assertTrue(result.isSuccess, result.errorMessage)
+        val compass = brain.getUpgrade(TurtleSide.LEFT)!!.item.create()
+        assertEquals(brain.position.south(), compass.get(DataComponents.LODESTONE_TRACKER)!!.target().get().pos())
+    }
+
+    /** Transferring a non-wearing tool must neither duplicate it nor give the recipient a modified item. */
+    @GameTest(template = Structures.DEFAULT)
+    fun Use_transfers_tool(helper: GameTestHelper) = helper.immediate {
+        val axe = ItemStack(Items.DIAMOND_AXE)
+        axe.damageValue = axe.maxDamage - 1
+        val brain = helper.equipTool(axe)
+        helper.setBlock(BlockPos(2, 2, 4), Blocks.STONE)
+        val frame = ItemFrame(helper.level, brain.position.south(), Direction.NORTH)
+        assertTrue(helper.level.addFreshEntity(frame))
+        val result = TurtleToolCommand.use(InteractDirection.FORWARD, null).execute(brain)
+        assertTrue(result.isSuccess, result.errorMessage)
+        assertNull(brain.getUpgrade(TurtleSide.LEFT))
+        assertTrue(ItemStack.matches(axe, frame.item))
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Bow_cannot_attack(helper: GameTestHelper) = helper.immediate {
+        val brain = helper.equipTool(ItemStack(Items.BOW))
+        val cow = helper.spawnWithNoFreeWill(EntityTypes.COW, BlockPos(2, 2, 3))
+        val health = cow.health
+        assertFalse(TurtleToolCommand.attack(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
+        assertEquals(health, cow.health)
+        brain.setUpgrade(TurtleSide.RIGHT, TurtleUpgrades.instance().get(helper.level.registryAccess(), ItemStack(Items.DIAMOND_SWORD))!!)
+        assertTrue(TurtleToolCommand.attack(InteractDirection.FORWARD, null).execute(brain).isSuccess)
+        assertTrue(cow.health < health)
     }
 
     /**

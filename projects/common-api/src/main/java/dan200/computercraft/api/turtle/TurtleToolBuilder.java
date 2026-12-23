@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2021 The CC: Tweaked Developers
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: MPL-2.0
 
@@ -21,6 +22,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -40,6 +42,7 @@ public final class TurtleToolBuilder {
     private @Nullable TagKey<Block> breakable;
     private boolean allowEnchantments = false;
     private TurtleToolDurability consumeDurability = TurtleToolDurability.NEVER;
+    private List<TurtleVerb> verbs = TurtleToolSpec.DEFAULT_VERBS;
 
     private TurtleToolBuilder(ResourceKey<ITurtleUpgrade> id, Ingredient item) {
         this.id = id;
@@ -118,6 +121,17 @@ public final class TurtleToolBuilder {
     }
 
     /**
+     * Restrict this tool to specific actions. By default a tool supports all actions.
+     *
+     * @param verbs The actions this tool supports.
+     * @return The tool builder, for further use.
+     */
+    public TurtleToolBuilder verbs(TurtleVerb... verbs) {
+        this.verbs = List.of(verbs);
+        return this;
+    }
+
+    /**
      * Provide a list of breakable blocks. If not given, the tool can break all blocks. If given, only blocks
      * in this tag, those in {@link ComputerCraftTags.Blocks#TURTLE_ALWAYS_BREAKABLE} and "insta-mine" ones can
      * be broken.
@@ -143,7 +157,8 @@ public final class TurtleToolBuilder {
             damageMultiplier,
             allowEnchantments,
             consumeDurability,
-            Optional.ofNullable(breakable)
+            Optional.ofNullable(breakable),
+            verbs
         ));
     }
 

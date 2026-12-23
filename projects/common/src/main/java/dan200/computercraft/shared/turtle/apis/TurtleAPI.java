@@ -10,6 +10,7 @@ import dan200.computercraft.api.lua.*;
 import dan200.computercraft.api.turtle.TurtleCommand;
 import dan200.computercraft.api.turtle.TurtleCommandResult;
 import dan200.computercraft.api.turtle.TurtleSide;
+import dan200.computercraft.api.turtle.TurtleUseOptions;
 import dan200.computercraft.core.metrics.Metrics;
 import dan200.computercraft.core.metrics.MetricsObserver;
 import dan200.computercraft.shared.turtle.core.*;
@@ -47,14 +48,21 @@ import java.util.Optional;
  * > functions, or wrap them in [`assert`] (for instance, use `assert(turtle.forward())` rather than `turtle.forward()`),
  * > so the program doesn't misbehave.
  * <p>
-  * ## Turtle upgrades
-  * While a robot can move about the world and place blocks, its functionality is limited. Thankfully, robots
- * can be upgraded with upgrades. Turtles have two upgrade slots, one on the left and right sides. Upgrades can be
+ * ## Turtle upgrades
+ * Turtles have two upgrade slots, one on each side. Upgrades can be
  * equipped by crafting a turtle with the upgrade, or calling the [`turtle.equipLeft`]/[`turtle.equipRight`] functions.
  * <p>
  * By default, any diamond tool may be used as an upgrade (though more may be added with [datapacks]). The diamond
  * pickaxe may be used to break blocks (with [`turtle.dig`]), while the sword can attack entities ([`turtle.attack`]).
  * Use [`turtle.use`] to use an equipped tool or an item from the turtle's inventory on a block or entity.
+ * <p>
+ * Equip a bow and select a slot containing arrows to shoot with [`turtle.use`], [`turtle.useUp`] or
+ * [`turtle.useDown`]. A bow cannot dig or make melee attacks. Only arrows in the selected slot are available.
+ * Infinity still requires an arrow and saves ordinary arrows; tipped and spectral arrows are consumed.
+ * Enchanted bows wear with use. Unenchanted bows keep their durability.
+ * <p>
+ * Drawing and firing take one turtle action (8 ticks), faster than a player's 20-tick full draw. A successful
+ * shot can still miss. Loot from a ranged kill drops at the target and must be collected separately.
  * <p>
  * Some peripherals (namely [speakers][`speaker`] and Ender and Wireless [modems][`modem`]) can also be equipped as
  * upgrades. These are then accessible by accessing the `"left"` or `"right"` peripheral.
@@ -163,7 +171,7 @@ public class TurtleAPI implements ILuaAPI {
 
     /**
      * Attempt to break the block in front of the turtle. This only breaks blocks and never performs an item's use
-     * action. Use {@link #use(Optional)} to perform right-click interactions.
+     * action. Use {@link #use(IArguments)} to perform right-click interactions.
      * <p>
      * This requires a turtle tool capable of breaking the block. Diamond pickaxes
      * (mining turtles) can break any vanilla block breakable in survival mode,
@@ -212,59 +220,106 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
-     * Use an equipped tool or the currently selected inventory item on the block or entity in front of the turtle.
+     * Use an equipped tool or the selected inventory item in front of the turtle.
      * <p>
-     * With no side, equipped tools are tried from left to right. Pass "left" or "right" to select one tool, or
-     * "inventory" to use the item in the currently selected inventory slot.
+     * With no side, try equipped tools from left to right until one succeeds. Pass {@code "left"} or {@code "right"}
+     * to select one tool, or {@code "inventory"} to use the selected slot. You can also pass a table with these
+     * optional fields:
+     * <p>
+     * - `side`: the same choice as the string argument.
+     * - `power`: bow shot strength from 0.1 to 1 (default 1), rounded to the nearest valid vanilla draw time.
+     * - `elevation`: degrees from -90 to 90 (default 0). Positive angles aim up.
+     * <p>
+     * A tool which cannot aim will skip the action if either aiming option is supplied. Inventory use does not
+     * support aiming. For an equipped bow, select arrows before shooting. Success means an arrow was fired.
      *
-     * @param side Which equipped tool or inventory item to use.
+     * @param args The side or options table.
      * @return The turtle command result.
+     * @throws LuaException If the side or options are invalid, including non-finite numbers.
+     * @cc.tparam [opt] string|table options A side or a table of use options.
      * @cc.treturn boolean Whether the item was used.
      * @cc.treturn string|nil The reason the item could not be used.
+     * @cc.usage Fire a bow on the right, using an arrow from slot 3.
+     * <pre>{@code
+     * turtle.select(3)
+     * assert(turtle.use({ side = "right", power = 1, elevation = 15 }))
+     * }</pre>
      */
-    @LuaFunction
-    public final MethodResult use(Optional<String> side) throws LuaException {
-        return use(InteractDirection.FORWARD, side);
+    @LuaFunction(unsafe = true)
+    public final MethodResult use(IArguments args) throws LuaException {
+        return use(InteractDirection.FORWARD, args);
     }
 
     /**
-     * Use an equipped tool or the currently selected inventory item on the block or entity above the turtle.
-     * See {@link #use(Optional)} for the side argument.
+     * Use an equipped tool or the selected inventory item above the turtle. See {@link #use(IArguments)} for
+     * the side and power options. A bow shoots straight up, so you cannot supply an elevation.
      *
-     * @param side Which equipped tool or inventory item to use.
+     * @param args The side or options table.
      * @return The turtle command result.
+     * @throws LuaException If the options are invalid or include elevation.
+     * @cc.tparam [opt] string|table options A side or a table with optional `side` and `power`.
      * @cc.treturn boolean Whether the item was used.
      * @cc.treturn string|nil The reason the item could not be used.
      */
-    @LuaFunction
-    public final MethodResult useUp(Optional<String> side) throws LuaException {
-        return use(InteractDirection.UP, side);
+    @LuaFunction(unsafe = true)
+    public final MethodResult useUp(IArguments args) throws LuaException {
+        return use(InteractDirection.UP, args);
     }
 
     /**
-     * Use an equipped tool or the currently selected inventory item on the block or entity below the turtle.
-     * See {@link #use(Optional)} for the side argument.
+     * Use an equipped tool or the selected inventory item below the turtle. See {@link #use(IArguments)} for
+     * the side and power options. A bow shoots straight down, so you cannot supply an elevation.
      *
-     * @param side Which equipped tool or inventory item to use.
+     * @param args The side or options table.
      * @return The turtle command result.
+     * @throws LuaException If the options are invalid or include elevation.
+     * @cc.tparam [opt] string|table options A side or a table with optional `side` and `power`.
      * @cc.treturn boolean Whether the item was used.
      * @cc.treturn string|nil The reason the item could not be used.
      */
-    @LuaFunction
-    public final MethodResult useDown(Optional<String> side) throws LuaException {
-        return use(InteractDirection.DOWN, side);
+    @LuaFunction(unsafe = true)
+    public final MethodResult useDown(IArguments args) throws LuaException {
+        return use(InteractDirection.DOWN, args);
     }
 
-    private MethodResult use(InteractDirection direction, Optional<String> side) throws LuaException {
-        var sideName = side.orElse(null);
-        if (sideName == null) return trackCommand(TurtleToolCommand.use(direction, null));
+    private MethodResult use(InteractDirection direction, IArguments args) throws LuaException {
+        String sideName;
+        var options = TurtleUseOptions.DEFAULT;
+        switch (args.getType(0)) {
+            case "nil" -> sideName = null;
+            case "string" -> sideName = args.getString(0);
+            case "table" -> {
+                var table = args.getTableUnsafe(0);
+                sideName = table.optString("side").orElse(null);
+                var power = table.optFiniteDouble("power");
+                var elevation = table.optFiniteDouble("elevation");
 
-        return switch (sideName) {
-            case "left" -> trackCommand(TurtleToolCommand.use(direction, TurtleSide.LEFT));
-            case "right" -> trackCommand(TurtleToolCommand.use(direction, TurtleSide.RIGHT));
-            case "inventory" -> trackCommand(new TurtleUseCommand(direction));
+                // Count the original Lua entries so an unrecognised field cannot silently fire a default shot.
+                var fields = (sideName == null ? 0 : 1) + (power.isPresent() ? 1 : 0) + (elevation.isPresent() ? 1 : 0);
+                if (table.size() != fields) throw new LuaException("Expected only 'side', 'power' and 'elevation' in use options");
+                if (power.isPresent() && (power.get() < 0.1 || power.get() > 1)) {
+                    throw new LuaException("Power must be between 0.1 and 1");
+                }
+                if (elevation.isPresent()) {
+                    if (direction != InteractDirection.FORWARD) throw new LuaException("Cannot specify elevation for useUp or useDown");
+                    if (elevation.get() < -90 || elevation.get() > 90) throw new LuaException("Elevation must be between -90 and 90");
+                }
+                options = new TurtleUseOptions(power, elevation);
+            }
+            default -> throw LuaValues.badArgumentOf(args, 0, "string or table");
+        }
+
+        if ("inventory".equals(sideName)) {
+            if (!options.isEmpty()) return MethodResult.of(false, "Inventory items do not support aiming");
+            return trackCommand(new TurtleUseCommand(direction));
+        }
+        var side = switch (sideName) {
+            case null -> null;
+            case "left" -> TurtleSide.LEFT;
+            case "right" -> TurtleSide.RIGHT;
             default -> throw new LuaException("Invalid side '" + sideName + "'. Expected 'left', 'right', or 'inventory'");
         };
+        return trackCommand(TurtleToolCommand.use(direction, side, options));
     }
 
     /**
@@ -272,7 +327,7 @@ public class TurtleAPI implements ILuaAPI {
      * <p>
      * "Placing" an item allows it to interact with blocks and entities in front of the turtle. For instance, buckets
      * can pick up and place down fluids, and wheat can be used to breed cows. If a non-placeable item uses its
-     * right-click action instead, this falls back to {@link #use(Optional)} with the inventory item.
+     * right-click action instead, this falls back to {@link #use(IArguments)} with the inventory item.
      *
      * @param args Arguments to place.
      * @return The turtle command result.

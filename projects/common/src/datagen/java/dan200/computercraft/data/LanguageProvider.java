@@ -115,6 +115,7 @@ public final class LanguageProvider implements DataProvider {
         add(ComputerCraftTags.Items.TURTLE_CAN_PLACE, "Robot-placeable items");
 
         // Turtle/pocket upgrades
+        add("upgrade.minecraft.bow.adjective", "Archery");
         add("upgrade.minecraft.diamond_sword.adjective", "Melee");
         add("upgrade.minecraft.diamond_shovel.adjective", "Digging");
         add("upgrade.minecraft.diamond_pickaxe.adjective", "Mining");

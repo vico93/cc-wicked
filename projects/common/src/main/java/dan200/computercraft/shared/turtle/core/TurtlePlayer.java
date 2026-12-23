@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -8,7 +9,6 @@ import com.mojang.authlib.GameProfile;
 import dan200.computercraft.api.turtle.ITurtleAccess;
 import dan200.computercraft.shared.platform.PlatformHelper;
 import dan200.computercraft.shared.turtle.TurtleUtil;
-import dan200.computercraft.shared.util.DirectionUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -121,7 +121,8 @@ public final class TurtlePlayer {
         if (direction.getAxis() != Direction.Axis.Y) {
             setRotation(direction.toYRot(), 0);
         } else {
-            setRotation(turtle.getDirection().toYRot(), DirectionUtil.toPitchAngle(direction));
+            // Entity.setXRot clamps pitch to [-90, 90], so looking up must use -90 degrees.
+            setRotation(turtle.getDirection().toYRot(), -90.0f * direction.getStepY());
         }
 
         player.setPosRaw(posX, posY, posZ);

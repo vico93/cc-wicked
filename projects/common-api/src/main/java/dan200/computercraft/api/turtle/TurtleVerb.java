@@ -5,8 +5,12 @@
 
 package dan200.computercraft.api.turtle;
 
+import com.mojang.serialization.Codec;
 import dan200.computercraft.api.upgrades.MutableUpgradeHandle;
 import net.minecraft.core.Direction;
+import net.minecraft.util.StringRepresentable;
+
+import java.util.Locale;
 
 /**
  * An enum representing the different actions that an {@link ITurtleUpgrade} of type Tool may be called on to perform by
@@ -15,7 +19,7 @@ import net.minecraft.core.Direction;
  * @see ITurtleUpgrade#getType()
  * @see ITurtleUpgrade#useTool(ITurtleAccess, TurtleSide, MutableUpgradeHandle, TurtleVerb, Direction)
  */
-public enum TurtleVerb {
+public enum TurtleVerb implements StringRepresentable {
     /**
      * The turtle called {@code turtle.dig()}, {@code turtle.digUp()} or {@code turtle.digDown()}.
      */
@@ -29,5 +33,12 @@ public enum TurtleVerb {
     /**
      * The turtle called {@code turtle.attack()}, {@code turtle.attackUp()} or {@code turtle.attackDown()}.
      */
-    ATTACK,
+    ATTACK;
+
+    public static final Codec<TurtleVerb> CODEC = StringRepresentable.fromEnum(TurtleVerb::values);
+
+    @Override
+    public String getSerializedName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
 }

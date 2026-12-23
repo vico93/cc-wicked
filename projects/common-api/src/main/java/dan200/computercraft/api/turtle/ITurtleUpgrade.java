@@ -163,6 +163,24 @@ public interface ITurtleUpgrade extends UpgradeBase {
     }
 
     /**
+     * Perform a tool action with optional aiming parameters. Reject unsupported options before acting so the
+     * turtle can try its other tool. By default, calls without aiming options use the original overload.
+     *
+     * @param turtle    The turtle performing the action.
+     * @param side      The side the tool is equipped on.
+     * @param handle    The equipped upgrade.
+     * @param verb      The action to perform.
+     * @param direction The world direction of the action.
+     * @param options   The requested aiming options, empty for actions other than {@link TurtleVerb#USE}.
+     * @return Whether the tool performed the action.
+     * @see #useTool(ITurtleAccess, TurtleSide, MutableUpgradeHandle, TurtleVerb, Direction)
+     */
+    default TurtleCommandResult useTool(ITurtleAccess turtle, TurtleSide side, MutableUpgradeHandle<ITurtleUpgrade> handle, TurtleVerb verb, Direction direction, TurtleUseOptions options) {
+        if (!options.isEmpty()) return TurtleCommandResult.failure("This tool does not support aiming");
+        return useTool(turtle, side, handle, verb, direction);
+    }
+
+    /**
      * Called once per tick for each turtle which has the upgrade equipped.
      *
      * @param turtle Access to the turtle that the upgrade resides on.
