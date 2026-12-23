@@ -63,6 +63,11 @@ class TagProvider {
             .addTag(BlockTags.SWORD_INSTANTLY_MINES)
             .add(BlockItemIds.COBWEB);
 
+        tags.tag(ComputerCraftTags.Blocks.TURTLE_SHEARS_BREAKABLE)
+            .addTag(BlockTags.SHEARS_EXTREME_BREAKING_SPEED)
+            .addTag(BlockTags.SHEARS_MAJOR_BREAKING_SPEED)
+            .addTag(BlockTags.SHEARS_MINOR_BREAKING_SPEED);
+
         tags.tag(ComputerCraftTags.Blocks.TURTLE_CAN_USE);
 
         // Make all blocks aside from command computer mineable.

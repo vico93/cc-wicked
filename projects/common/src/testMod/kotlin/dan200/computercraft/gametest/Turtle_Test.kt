@@ -68,6 +68,8 @@ import net.minecraft.world.entity.item.PrimedTnt
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.BlockItem
 import net.minecraft.world.item.BowItem
+import net.minecraft.world.item.DyeColor
+import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
@@ -390,8 +392,7 @@ class Turtle_Test {
         }
     }
 
-    private fun GameTestHelper.equipTool(stack: ItemStack): TurtleBrain {
-        val pos = BlockPos(2, 2, 2)
+    private fun GameTestHelper.equipTool(stack: ItemStack, pos: BlockPos = BlockPos(2, 2, 2)): TurtleBrain {
         setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
         val brain = getBlockEntity(pos, TurtleBlockEntity::class.java).access as TurtleBrain
         brain.direction = Direction.SOUTH
@@ -724,6 +725,159 @@ class Turtle_Test {
         brain.setUpgrade(TurtleSide.RIGHT, TurtleUpgrades.instance().get(helper.level.registryAccess(), ItemStack(Items.DIAMOND_SWORD))!!)
         assertTrue(TurtleToolCommand.attack(InteractDirection.FORWARD, null).execute(brain).isSuccess)
         assertTrue(cow.health < health)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Mace_melee(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.MACE, 6f)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Trident_melee(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.TRIDENT, 9f)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Copper_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.COPPER_SPEAR, 2f, wear = 1, enchantedWear = null)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Iron_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.IRON_SPEAR, 3f)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Golden_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.GOLDEN_SPEAR, 1f)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Diamond_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.DIAMOND_SPEAR, 4f)
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Netherite_spear(helper: GameTestHelper) = helper.checkMeleeWeapon(Items.NETHERITE_SPEAR, 5f, enchantedWear = 0)
+
+    /** A null enchanted wear means the turtle must reject the enchanted weapon entirely. */
+    private fun GameTestHelper.checkMeleeWeapon(item: Item, damage: Float, wear: Int = 0, enchantedWear: Int? = 1) = immediate {
+        val pos = BlockPos(2, 2, 1)
+        val weapon = ItemStack(item)
+        val brain = equipTool(weapon, pos)
+        val attack = TurtleToolCommand.attack(InteractDirection.FORWARD, null)
+
+        // Even always-breakable blocks and an empty item frame require the corresponding verb.
+        setBlock(pos.below(), Blocks.OAK_LEAVES)
+        assertFalse(TurtleToolCommand.dig(InteractDirection.DOWN, TurtleSide.LEFT).execute(brain).isSuccess)
+        assertBlockPresent(Blocks.OAK_LEAVES, pos.below())
+        setBlock(pos.south(2), Blocks.STONE)
+        val frame = ItemFrame(level, brain.position.south(), Direction.NORTH)
+        assertTrue(level.addFreshEntity(frame))
+        assertFalse(TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
+        assertTrue(frame.item.isEmpty)
+        frame.discard()
+        setBlock(pos.south(2), Blocks.AIR)
+        assertUpgradeItem(weapon, brain.getUpgrade(TurtleSide.LEFT)!!)
+
+        // Within a player's spear range, beyond a turtle's normal 1.5-block ray.
+        val distant = spawnWithNoFreeWill(EntityTypes.COW, pos.south(3))
+        assertFalse(attack.execute(brain).isSuccess)
+        distant.discard()
+
+        fun hit(expectedWear: Int) {
+            val cow = spawnWithNoFreeWill(EntityTypes.COW, pos.south())
+            val health = cow.health
+            // A cached player with fall distance must still do an ordinary mace hit.
+            if (item == Items.MACE) TurtlePlayer.get(brain).player().fallDistance = 8.0
+            assertTrue(attack.execute(brain).isSuccess)
+            assertEquals(damage, health - cow.health)
+            cow.discard()
+            val expected = weapon.copy()
+            expected.damageValue = expectedWear
+            assertUpgradeItem(expected, brain.getUpgrade(TurtleSide.LEFT)!!)
+        }
+
+        hit(wear)
+        weapon.enchant(level.registryAccess().getOrThrow(Enchantments.MENDING), 1)
+        brain.inventory.setItem(0, weapon.copy())
+        val equip = TurtleEquipCommand(TurtleSide.LEFT).execute(brain)
+        if (enchantedWear == null) {
+            assertFalse(equip.isSuccess)
+            assertTrue(ItemStack.matches(weapon, brain.inventory.getItem(0)))
+        } else {
+            assertTrue(equip.isSuccess)
+            hit(enchantedWear)
+        }
+        assertEntityNotPresent(EntityTypes.TRIDENT)
+
+        val worn = ItemStack(item)
+        worn.damageValue = 1
+        val acceptsWorn = TurtleUpgrades.instance().get(level.registryAccess(), worn) != null
+        assertEquals(item != Items.NETHERITE_SPEAR, acceptsWorn, "Equipping a damaged $item")
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Use_only_tools(helper: GameTestHelper) = helper.immediate {
+        val cow = helper.spawnWithNoFreeWill(EntityTypes.COW, BlockPos(2, 2, 3))
+        val health = cow.health
+        val below = BlockPos(2, 1, 2)
+        helper.setBlock(below, Blocks.OAK_LEAVES)
+        for (item in listOf(Items.BOW, Items.CROSSBOW)) {
+            val brain = helper.equipTool(ItemStack(item))
+            assertFalse(TurtleToolCommand.attack(InteractDirection.FORWARD, null).execute(brain).isSuccess, "$item attacked")
+            assertFalse(TurtleToolCommand.dig(InteractDirection.DOWN, null).execute(brain).isSuccess, "$item dug")
+            assertEquals(health, cow.health)
+            helper.assertBlockPresent(Blocks.OAK_LEAVES, below)
+        }
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Shears_equipped(helper: GameTestHelper) = helper.immediate {
+        val shears = ItemStack(Items.SHEARS)
+        val brain = helper.equipTool(shears)
+        val sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, BlockPos(2, 2, 3))
+        sheep.color = DyeColor.BLUE
+        val health = sheep.health
+        assertFalse(TurtleToolCommand.attack(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
+        assertEquals(health, sheep.health)
+        val aim = TurtleUseOptions(Optional.empty(), Optional.of(0.0))
+        assertFalse(TurtleToolCommand.use(InteractDirection.FORWARD, null, aim).execute(brain).isSuccess)
+        assertFalse(sheep.isSheared)
+
+        brain.selectedSlot = 5
+        assertTrue(TurtleToolCommand.use(InteractDirection.FORWARD, null).execute(brain).isSuccess)
+        assertTrue(sheep.isSheared)
+        val wool = brain.inventory.getItem(5)
+        assertTrue(wool.`is`(Items.WOOL.blue))
+        assertTrue(wool.count in 1..3)
+        helper.assertEntityNotPresent(EntityTypes.ITEM)
+        helper.assertUpgradeItem(shears, brain.getUpgrade(TurtleSide.LEFT)!!)
+
+        shears.enchant(helper.level.registryAccess().getOrThrow(Enchantments.MENDING), 1)
+        brain.setUpgrade(TurtleSide.LEFT, TurtleUpgrades.instance().get(helper.level.registryAccess(), shears)!!)
+        sheep.isSheared = false
+        assertTrue(TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT).execute(brain).isSuccess)
+        assertTrue(sheep.isSheared)
+        shears.damageValue = 1
+        helper.assertUpgradeItem(shears, brain.getUpgrade(TurtleSide.LEFT)!!)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Shears_dig(helper: GameTestHelper) = helper.immediate {
+        val shears = ItemStack(Items.SHEARS)
+        shears.enchant(helper.level.registryAccess().getOrThrow(Enchantments.MENDING), 1)
+        val brain = helper.equipTool(shears)
+        val dig = TurtleToolCommand.dig(InteractDirection.FORWARD, TurtleSide.LEFT)
+        val target = BlockPos(2, 2, 3)
+        helper.setBlock(target, Blocks.STONE)
+        assertFalse(dig.execute(brain).isSuccess)
+        helper.assertBlockPresent(Blocks.STONE, target)
+        helper.assertUpgradeItem(shears, brain.getUpgrade(TurtleSide.LEFT)!!)
+
+        helper.setBlock(target.south(), Blocks.STONE)
+        val harvestable = listOf(
+            Blocks.OAK_LEAVES.defaultBlockState(),
+            Blocks.WOOL.white.defaultBlockState(),
+            Blocks.VINE.defaultBlockState().setValue(BlockStateProperties.SOUTH, true),
+        )
+        for (state in harvestable) {
+            helper.setBlock(target, state)
+            assertTrue(helper.getBlockState(target).`is`(ComputerCraftTags.Blocks.TURTLE_SHEARS_BREAKABLE), "$state missing from shears tag")
+            assertTrue(dig.execute(brain).isSuccess, "Cannot dig $state")
+            helper.assertBlockPresent(Blocks.AIR, target)
+            shears.damageValue++
+            helper.assertUpgradeItem(shears, brain.getUpgrade(TurtleSide.LEFT)!!)
+        }
+        helper.assertContainerExactly(BlockPos(2, 2, 2), listOf(ItemStack(Items.OAK_LEAVES), ItemStack(Items.WOOL.white), ItemStack(Items.VINE)))
     }
 
     /**

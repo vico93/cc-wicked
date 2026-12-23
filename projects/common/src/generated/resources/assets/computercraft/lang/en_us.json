@@ -233,5 +233,9 @@
   "upgrade.minecraft.diamond_hoe.adjective": "Farming",
   "upgrade.minecraft.diamond_pickaxe.adjective": "Mining",
   "upgrade.minecraft.diamond_shovel.adjective": "Digging",
-  "upgrade.minecraft.diamond_sword.adjective": "Melee"
+  "upgrade.minecraft.diamond_spear.adjective": "Spear",
+  "upgrade.minecraft.diamond_sword.adjective": "Melee",
+  "upgrade.minecraft.mace.adjective": "Mace",
+  "upgrade.minecraft.shears.adjective": "Shearing",
+  "upgrade.minecraft.trident.adjective": "Trident"
 }

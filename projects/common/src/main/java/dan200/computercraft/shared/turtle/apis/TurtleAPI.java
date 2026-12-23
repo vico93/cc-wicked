@@ -53,9 +53,22 @@ import java.util.Optional;
  * Turtles have two upgrade slots, one on each side. Upgrades can be
  * equipped by crafting a turtle with the upgrade, or calling the [`turtle.equipLeft`]/[`turtle.equipRight`] functions.
  * <p>
- * By default, any diamond tool may be used as an upgrade (though more may be added with [datapacks]). The diamond
- * pickaxe may be used to break blocks (with [`turtle.dig`]), while the sword can attack entities ([`turtle.attack`]).
+ * Turtles can equip copper, iron, golden, diamond and netherite tools. More upgrades can be added with [datapacks].
+ * For example, use a pickaxe to break blocks with [`turtle.dig`] or a sword to attack entities with [`turtle.attack`].
  * Use [`turtle.use`] to use an equipped tool or an item from the turtle's inventory on a block or entity.
+ * <p>
+ * Maces, spears and tridents only support [`turtle.attack`], [`turtle.attackUp`] and [`turtle.attackDown`].
+ * All three use the normal turtle reach of 1.5 blocks from just inside the attacking face.
+ * A mace deals 6 base damage without a smash bonus. A melee trident deals 9 and cannot be thrown.
+ * Spears jab a single target without a charge bonus or the extended reach of a player's spear.
+ * Base damage is 2 for copper, 3 for iron, 1 for gold, 4 for diamond and 5 for netherite.
+ * <p>
+ * Equip shears to shear sheep with [`turtle.use`] or harvest blocks such as leaves and wool with [`turtle.dig`].
+ * Shears cannot attack. Like maces and tridents, they only lose durability when enchanted.
+ * <p>
+ * Iron, golden and diamond spears also lose durability only when enchanted. Copper spears lose one point per hit,
+ * and turtles cannot equip enchanted copper spears. Netherite spears must be undamaged when equipped and never
+ * wear out, even when enchanted.
  * <p>
  * Equip a bow and select a slot containing arrows to shoot with [`turtle.use`], [`turtle.useUp`] or
  * [`turtle.useDown`]. Only arrows in the selected slot are available.
@@ -179,9 +192,10 @@ public class TurtleAPI implements ILuaAPI {
      * Attempt to break the block in front of the turtle. This only breaks blocks and never performs an item's use
      * action. Use {@link #use(IArguments)} to perform right-click interactions.
      * <p>
-     * This requires a turtle tool capable of breaking the block. Diamond pickaxes
-     * (mining turtles) can break any vanilla block breakable in survival mode,
-     * but other tools (such as axes) are more limited.
+     * This requires a turtle tool capable of breaking the block. Diamond pickaxes (mining turtles) can break any
+     * vanilla block breakable in survival mode. Shears can harvest blocks in Minecraft's three shears breaking-speed
+     * tags, such as leaves, wool and vines. As with other digging tools, blocks with zero hardness and blocks in
+     * `computercraft:turtle_always_breakable` are also allowed.
      *
      * @param side The specific tool to use. Should be "left" or "right".
      * @return The turtle command result.
@@ -242,6 +256,8 @@ public class TurtleAPI implements ILuaAPI {
      * With an empty crossbow, one call loads an arrow or firework rocket from the selected slot. With a loaded
      * crossbow, one call fires the stored ammunition. Aim with `elevation` on the firing call. Supplying `power`
      * prevents the crossbow from loading or firing.
+     * <p>
+     * Equipped shears can shear a sheep and collect its wool in the turtle's inventory. Omit both aiming options.
      *
      * @param args The side or options table.
      * @return The turtle command result.
@@ -560,7 +576,10 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
-     * Attack the entity in front of the turtle.
+     * Attack the entity in front of the turtle, within 1.5 blocks of its front face.
+     * <p>
+     * Maces strike without a smash bonus, spears jab at normal turtle reach without charging, and tridents
+     * make a melee attack. Bows, crossbows and shears cannot attack.
      *
      * @param side The specific tool to use.
      * @return The turtle command result.
@@ -575,7 +594,7 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
-     * Attack the entity above the turtle.
+     * Attack the entity above the turtle. See {@link #attack} for reach and weapon details.
      *
      * @param side The specific tool to use.
      * @return The turtle command result.
@@ -590,7 +609,7 @@ public class TurtleAPI implements ILuaAPI {
     }
 
     /**
-     * Attack the entity below the turtle.
+     * Attack the entity below the turtle. See {@link #attack} for reach and weapon details.
      *
      * @param side The specific tool to use.
      * @return The turtle command result.

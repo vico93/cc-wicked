@@ -1,0 +1,9 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.mace.adjective"},
+  "allowEnchantments": true,
+  "consumeDurability": "when_enchanted",
+  "damageMultiplier": 6.0,
+  "item": "minecraft:mace",
+  "verbs": ["attack"]
+}

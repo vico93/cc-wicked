@@ -1,0 +1,9 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.shears.adjective"},
+  "allowEnchantments": true,
+  "breakable": "computercraft:turtle_shears_harvestable",
+  "consumeDurability": "when_enchanted",
+  "item": "minecraft:shears",
+  "verbs": ["use", "dig"]
+}

@@ -49,7 +49,9 @@ the cap, stop at a clean checkpoint and report state instead of pushing on.
   without acting, so automatic dispatch can try the other side.
 - **Ranged actions live in `use()`, melee in `attack()`.** Bow/crossbow:
   `use()` only. Trident: melee `attack()`, throw `use()`. Spear/mace:
-  `attack()` only. Shears: `use()` only.
+  `attack()` only. Shears: `use()` plus `dig()` restricted by the vanilla
+  shears breaking-speed tags, melee rejected (owner decision 2026-12-22,
+  superseding the original use-only line).
 - **Ammo comes from the selected inventory slot only.** No scanning other
   slots; the Lua script manages swapping. Implementation: weapon in the
   fake player's main hand, only the selected stack in the offhand; use
@@ -327,3 +329,81 @@ and clarified the module docs, then repeated acceptance (including an explicit
 `:common:spotlessKotlinCheck` still fail on three untouched files:
 `RecipeProvider.java`, `PermissionRegistry.java` and `Computer_Test.kt`.
 Neither check reported a remaining violation in a Slice 2 file.
+
+## Slice 3 execution report — 2026-12-22
+
+Started on `26.4` with Slices 1–2 committed and a clean working tree.
+Scope: the mace, copper/iron/golden/diamond/netherite spears, melee trident,
+and shears, including generated resources, turtle documentation and GameTests.
+Trident throwing remains in Slice 5. Changes stay local, uncommitted and
+unpushed for review.
+
+### Changes and decisions
+
+- **Owner clarification for Slice 3:** equipped shears support `use()` and
+  restricted `dig()`, with no `attack()`. This supersedes the use-only line
+  above. `ComputerCraftTags.java` and `TagProvider.java` define
+  `computercraft:turtle_shears_harvestable` as the union of Minecraft's
+  extreme, major and minor shears breaking-speed tags. The standard turtle
+  instant-break and always-breakable exceptions still apply.
+- `TurtleUpgradeProvider.java` registers the eight upgrades and item models.
+  Spears use `TOOL_SETS` for enchantments, wear and jab damage. Maces,
+  tridents and shears use the same enchantable `when_enchanted` rule as
+  iron tools. `LanguageProvider.java` adds “Mace”, “Trident”, “Shearing” and
+  the shared “Spear” adjective.
+- `TurtleTool.java` clears cached fall distance before vanilla checks for
+  mace smash damage or knockback. The existing attack path hits one target
+  at normal turtle reach. None of the seven weapons accepts `dig` or `use`.
+- `TurtleAPI.java` documents reach, base damage, actions, wool collection
+  and durability in the turtle module and Lua function comments.
+- Datagen wrote `data/minecraft/computercraft/turtle_upgrade/` and
+  `assets/minecraft/computercraft/turtle_upgrade/` definitions and models,
+  `data/computercraft/{recipe,advancement/recipes/redstone}/turtle_normal/minecraft/`
+  recipes and unlocks for all eight items, `data/computercraft/tags/block/turtle_shears_harvestable.json`
+  and `assets/computercraft/lang/en_us.json`. Iron spear damage is set to
+  3.0 in Java. The codec omits values equal to its default from JSON.
+- `Turtle_Test.kt` adds a required test per weapon for health loss, range,
+  disallowed actions, damaged item acceptance and wear before and after
+  enchanting. Additional tests exercise bow and crossbow verb restrictions,
+  shearing with plain and enchanted upgrades, selected-slot wool collection
+  and restricted digging with shears.
+
+SOURCE-VERIFIED: the local Minecraft 26.4.1 `MaceItem`, `TridentItem`,
+`Item.Properties.spear` and `ToolMaterial` give ordinary attack damage of
+6 (mace), 9 (trident) and 2/3/1/4/5 (copper/iron/golden/diamond/netherite
+spears) including the player's base point. `ShearsItem` uses the three
+speed tags and lists cobweb separately. The upgrade includes only the
+requested tags and normal turtle exceptions. The external documentation
+index ends at 26.3.
+
+### Acceptance
+
+Separate datagen, assembly and core tests passed. The first Fabric test
+compile caught old wool constants in the new tests; switched to 26.4.1's
+`Items.WOOL` and `Blocks.WOOL` colour collections. All ten new tests then
+passed on both loaders. Added damaged-weapon and enchanted-shearing checks
+and clarified the tool rules in the docs before repeating acceptance.
+
+| Check | Final result |
+| --- | --- |
+| `./gradlew :common:runData` | Passed separately. The first run added 33 JSONs and updated English translations. Both loaders wrote zero files on the repeat. |
+| `./gradlew assemble` | Passed for both loaders. Verified all 33 new JSONs and the four adjectives in both jars, and checked the generated `turtle.lua` docs. |
+| `./gradlew :core:test --rerun` | Passed. XML reports: 1,643 tests, 15 skipped, zero errors or failures. |
+| `./gradlew :fabric:runGametest --rerun` | All required tests passed. Of 150 tests, 149 succeeded and only the optional `loot_test.chest_contains_disk` failed. |
+| `./gradlew :forge:runGametest --rerun` | All required tests passed on NeoForge 26.4.1.3-beta. Of 150 tests, 148 succeeded. Optional failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed with an LF/CRLF warning for generated `en_us.json`. All 33 untracked files passed separate whitespace and JSON syntax checks. |
+| Scoped REUSE | Passed for 2,544 files. Copied exactly `git ls-files -z --cached --others --exclude-standard` to a temporary repository and ran `pipx run pre-commit run reuse --all-files` there. Only that copy was indexed. Generated JSONs use the existing `REUSE.toml` annotation. |
+
+Both GameTest XML reports mark `mace_melee`, `trident_melee`, `copper_spear`,
+`iron_spear`, `golden_spear`, `diamond_spear`, `netherite_spear`,
+`use_only_tools`, `shears_equipped` and `shears_dig` successful. The
+optional `turtle_test.place_use_reach_limit` passed on both. Tests cover
+an eight-block fall distance on the cached mace wielder, rejection of
+enchanted copper and damaged netherite spears, blue wool collection,
+harvesting leaves, wool and vines, and refusal to dig stone. In-client
+model appearance was not tested. Minecraft and loader versions are unchanged.
+
+Extra checks: `:common-api:checkstyleMain` and `:common-api:spotlessJavaCheck`
+passed. `:common:spotlessJavaCheck` and `:common:spotlessKotlinCheck` still
+report the same three untouched files as Slice 2 (`RecipeProvider.java`,
+`PermissionRegistry.java` and `Computer_Test.kt`). No changed file was flagged.

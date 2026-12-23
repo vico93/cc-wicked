@@ -1,0 +1,9 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.trident.adjective"},
+  "allowEnchantments": true,
+  "consumeDurability": "when_enchanted",
+  "damageMultiplier": 9.0,
+  "item": "minecraft:trident",
+  "verbs": ["attack"]
+}

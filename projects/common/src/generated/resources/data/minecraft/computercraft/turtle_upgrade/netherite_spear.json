@@ -1,0 +1,8 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_spear.adjective"},
+  "allowEnchantments": true,
+  "damageMultiplier": 5.0,
+  "item": "minecraft:netherite_spear",
+  "verbs": ["attack"]
+}

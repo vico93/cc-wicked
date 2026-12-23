@@ -1,0 +1,8 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_spear.adjective"},
+  "consumeDurability": "always",
+  "damageMultiplier": 2.0,
+  "item": "minecraft:copper_spear",
+  "verbs": ["attack"]
+}

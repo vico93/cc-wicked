@@ -1,0 +1,13 @@
+{
+  "type": "computercraft:impostor_shaped",
+  "category": "redstone",
+  "group": "computercraft:turtle_normal",
+  "key": {"#": "minecraft:mace", "T": "computercraft:turtle_normal"},
+  "pattern": ["#T"],
+  "result": {
+    "components": {
+      "computercraft:right_turtle_upgrade": {"id": "minecraft:mace", "item": {"id": "minecraft:mace"}}
+    },
+    "id": "computercraft:turtle_normal"
+  }
+}

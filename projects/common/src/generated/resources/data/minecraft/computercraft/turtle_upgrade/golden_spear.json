@@ -1,0 +1,9 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.diamond_spear.adjective"},
+  "allowEnchantments": true,
+  "consumeDurability": "when_enchanted",
+  "damageMultiplier": 1.0,
+  "item": "minecraft:golden_spear",
+  "verbs": ["attack"]
+}

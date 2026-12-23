@@ -43,6 +43,7 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -219,6 +220,8 @@ public class TurtleTool extends AbstractTurtleUpgrade {
     private boolean attack(ServerPlayer player, Direction direction, Entity entity) {
         var baseDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * spec.damageMultiplier();
         var tool = player.getWeaponItem();
+        // A turtle never falls. Clear any cached fall distance before the mace checks for smash damage and knockback.
+        if (tool.is(Items.MACE)) player.resetFallDistance();
         var source = player.damageSources().playerAttack(player);
         var bonusDamage = EnchantmentHelper.modifyDamage(player.level(), tool, entity, source, baseDamage) - baseDamage;
 
