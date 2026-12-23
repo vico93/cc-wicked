@@ -116,6 +116,7 @@ public final class LanguageProvider implements DataProvider {
 
         // Turtle/pocket upgrades
         add("upgrade.minecraft.bow.adjective", "Archery");
+        add("upgrade.minecraft.crossbow.adjective", "Crossbow");
         add("upgrade.minecraft.diamond_sword.adjective", "Melee");
         add("upgrade.minecraft.diamond_shovel.adjective", "Digging");
         add("upgrade.minecraft.diamond_pickaxe.adjective", "Mining");

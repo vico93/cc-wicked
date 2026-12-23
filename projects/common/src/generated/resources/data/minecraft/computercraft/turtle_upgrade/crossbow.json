@@ -1,0 +1,8 @@
+{
+  "type": "computercraft:tool",
+  "adjective": {"translate": "upgrade.minecraft.crossbow.adjective"},
+  "allowEnchantments": true,
+  "consumeDurability": "when_enchanted",
+  "item": "minecraft:crossbow",
+  "verbs": ["use"]
+}

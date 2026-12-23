@@ -71,6 +71,7 @@ import net.minecraft.world.item.BowItem
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
 import net.minecraft.world.item.Items
+import net.minecraft.world.item.component.ChargedProjectiles
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.item.enchantment.Enchantments
 import net.minecraft.world.level.GameType
@@ -513,6 +514,178 @@ class Turtle_Test {
         assertTrue(brain.inventory.getItem(0).isEmpty)
         assertTrue(TurtleEquipCommand(TurtleSide.LEFT).execute(brain).isSuccess)
         assertTrue(ItemStack.matches(bow, brain.inventory.getItem(0)))
+    }
+
+    @GameTest(template = Structures.DEFAULT, timeoutTicks = Timeouts.COMPUTER_TIMEOUT)
+    fun Crossbow_use(helper: GameTestHelper) = helper.sequence {
+        val pos = BlockPos(2, 2, 2)
+        val label = getComputerLabel()
+        thenExecute {
+            helper.equipTool(ItemStack(Items.CROSSBOW))
+            helper.setBlock(pos.south(), Blocks.STONE)
+            helper.setContainerItem(pos, 0, ItemStack(Items.BOW))
+            helper.setContainerItem(pos, 1, ItemStack(Items.ARROW, 2))
+            val block = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+            block.computerID = 0
+            block.label = label
+            block.createServerComputer().turnOn()
+        }
+        thenComputerOk()
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_load(helper: GameTestHelper) = helper.immediate {
+        val brain = helper.equipTool(ItemStack(Items.CROSSBOW))
+        val player = TurtlePlayer.get(brain).player()
+        val command = TurtleToolCommand.use(InteractDirection.FORWARD, TurtleSide.LEFT)
+        brain.inventory.setItem(0, ItemStack(Items.ARROW, 12))
+        brain.selectedSlot = 7
+        for (wrong in listOf(ItemStack.EMPTY, ItemStack(Items.DIRT))) {
+            brain.inventory.setItem(7, wrong)
+            val result = command.execute(brain)
+            assertFalse(result.isSuccess)
+            assertNotNull(result.errorMessage)
+            assertTrue(ItemStack.matches(wrong, brain.inventory.getItem(7)))
+            assertFalse(player.isUsingItem)
+            assertTrue(player.inventory.isEmpty)
+        }
+
+        brain.inventory.setItem(7, ItemStack(Items.SPECTRAL_ARROW, 3))
+        assertTrue(command.execute(brain).isSuccess)
+        helper.assertEntityNotPresent(EntityTypes.ARROW)
+        helper.assertEntityNotPresent(EntityTypes.SPECTRAL_ARROW)
+        assertEquals(12, brain.inventory.getItem(0).count)
+        assertEquals(2, brain.getItemSnapshot(7).count)
+        val loaded = brain.getUpgrade(TurtleSide.LEFT)!!.item.create()
+        assertEquals(ChargedProjectiles.of(ItemStackTemplate(Items.SPECTRAL_ARROW)), loaded.get(DataComponents.CHARGED_PROJECTILES))
+        assertFalse(player.isUsingItem)
+        assertTrue(player.inventory.isEmpty)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_fire(helper: GameTestHelper) = helper.immediate {
+        val crossbow = ItemStack(Items.CROSSBOW)
+        val brain = helper.equipTool(crossbow)
+        val player = TurtlePlayer.get(brain).player()
+        brain.inventory.setItem(0, ItemStack(Items.ARROW))
+        brain.inventory.setItem(1, ItemStack(Items.FIREWORK_ROCKET, 4))
+        assertTrue(TurtleToolCommand.use(InteractDirection.DOWN, null).execute(brain).isSuccess)
+        assertTrue(brain.inventory.getItem(0).isEmpty)
+
+        brain.selectedSlot = 1
+        val options = TurtleUseOptions(Optional.empty(), Optional.of(30.0))
+        assertTrue(TurtleToolCommand.use(InteractDirection.FORWARD, null, options).execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertEquals(3.15, deltaMovement.length(), 0.1)
+            assertEquals(1.575, deltaMovement.y, 0.1)
+            assertTrue(deltaMovement.z > 2.5)
+            discard()
+        }
+        helper.assertEntityNotPresent(EntityTypes.FIREWORK_ROCKET)
+        assertEquals(4, brain.inventory.getItem(1).count)
+        helper.assertUpgradeItem(crossbow, brain.getUpgrade(TurtleSide.LEFT)!!)
+        assertFalse(player.isUsingItem)
+        assertTrue(player.inventory.isEmpty)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_preloaded(helper: GameTestHelper) = helper.immediate {
+        val brain = helper.equipTool(ItemStack(Items.BOW))
+        val api = TurtleAPI(MetricsObserver.discard(), brain)
+        val crossbow = ItemStack(Items.CROSSBOW)
+        crossbow.enchant(helper.level.registryAccess().getOrThrow(Enchantments.PIERCING), 2)
+        crossbow.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.of(ItemStackTemplate(Items.SPECTRAL_ARROW)))
+        brain.inventory.setItem(0, crossbow)
+        assertTrue(TurtleEquipCommand(TurtleSide.RIGHT).execute(brain).isSuccess)
+        assertTrue(brain.inventory.isEmpty)
+        assertEquals(true, api.equippedRight!!["charged"])
+
+        assertTrue(TurtleToolCommand.use(InteractDirection.UP, TurtleSide.RIGHT).execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.SPECTRAL_ARROW).run {
+            assertEquals(2, pierceLevel.toInt())
+            assertEquals(3.15, deltaMovement.y, 0.1)
+            discard()
+        }
+        assertEquals(false, api.equippedRight!!["charged"])
+        assertEquals(1, api.equippedRight!!["damage"])
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_reequip(helper: GameTestHelper) = helper.immediate {
+        val crossbow = ItemStack(Items.CROSSBOW)
+        crossbow.damageValue = crossbow.maxDamage - 1
+        crossbow.set(DataComponents.CUSTOM_NAME, Component.literal("Lasting crossbow"))
+        val brain = helper.equipTool(crossbow)
+        val api = TurtleAPI(MetricsObserver.discard(), brain)
+        brain.inventory.setItem(0, ItemStack(Items.TIPPED_ARROW))
+        val command = TurtleToolCommand.use(InteractDirection.FORWARD, null)
+        assertTrue(command.execute(brain).isSuccess)
+        assertEquals(true, api.equippedLeft!!["charged"])
+        val loaded = brain.getUpgrade(TurtleSide.LEFT)!!.item.create()
+        assertTrue(TurtleEquipCommand(TurtleSide.LEFT).execute(brain).isSuccess)
+        assertNull(api.equippedLeft)
+        assertTrue(ItemStack.matches(loaded, brain.inventory.getItem(0)))
+        assertTrue(TurtleEquipCommand(TurtleSide.RIGHT).execute(brain).isSuccess)
+        helper.assertUpgradeItem(loaded, brain.getUpgrade(TurtleSide.RIGHT)!!)
+        assertTrue(brain.inventory.isEmpty)
+
+        assertTrue(command.execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.ARROW).run {
+            assertTrue(pickupItemStackOrigin.`is`(Items.TIPPED_ARROW))
+            discard()
+        }
+        helper.assertUpgradeItem(crossbow, brain.getUpgrade(TurtleSide.RIGHT)!!)
+        assertFalse(command.execute(brain).isSuccess)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_multishot(helper: GameTestHelper) = helper.immediate {
+        val crossbow = ItemStack(Items.CROSSBOW)
+        crossbow.enchant(helper.level.registryAccess().getOrThrow(Enchantments.MULTISHOT), 1)
+        val brain = helper.equipTool(crossbow)
+        brain.inventory.setItem(0, ItemStack(Items.ARROW, 2))
+        val command = TurtleToolCommand.use(InteractDirection.FORWARD, null)
+        assertTrue(command.execute(brain).isSuccess)
+        val loaded = brain.getUpgrade(TurtleSide.LEFT)!!.item.create()
+        assertEquals(3, loaded.get(DataComponents.CHARGED_PROJECTILES)!!.size())
+        assertEquals(1, brain.inventory.getItem(0).count)
+        helper.assertEntityNotPresent(EntityTypes.ARROW)
+
+        assertTrue(command.execute(brain).isSuccess)
+        val arrows = helper.getEntities(EntityTypes.ARROW)
+        assertEquals(3, arrows.size)
+        assertTrue(arrows.all { it.deltaMovement.z > 2.9 })
+        assertTrue(arrows.any { it.deltaMovement.x < -0.4 })
+        assertTrue(arrows.any { it.deltaMovement.x > 0.4 })
+        for (arrow in arrows) arrow.discard()
+        assertEquals(1, brain.inventory.getItem(0).count)
+        crossbow.damageValue = 3
+        helper.assertUpgradeItem(crossbow, brain.getUpgrade(TurtleSide.LEFT)!!)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Crossbow_rockets(helper: GameTestHelper) = helper.immediate {
+        val crossbow = ItemStack(Items.CROSSBOW)
+        crossbow.enchant(helper.level.registryAccess().getOrThrow(Enchantments.QUICK_CHARGE), 3)
+        val brain = helper.equipTool(crossbow)
+        val rockets = ItemStack(Items.FIREWORK_ROCKET, 2)
+        rockets.set(DataComponents.CUSTOM_NAME, Component.literal("Signal"))
+        brain.inventory.setItem(0, rockets)
+        val command = TurtleToolCommand.use(InteractDirection.DOWN, null)
+        assertTrue(command.execute(brain).isSuccess)
+        helper.assertEntityNotPresent(EntityTypes.FIREWORK_ROCKET)
+        assertEquals(1, brain.inventory.getItem(0).count)
+
+        assertTrue(command.execute(brain).isSuccess)
+        helper.getEntity(EntityTypes.FIREWORK_ROCKET).run {
+            assertTrue(isShotAtAngle)
+            assertEquals("Signal", item.hoverName.string)
+            assertEquals(-1.6, deltaMovement.y, 0.1)
+            discard()
+        }
+        assertEquals(1, brain.inventory.getItem(0).count)
+        crossbow.damageValue = 3
+        helper.assertUpgradeItem(crossbow, brain.getUpgrade(TurtleSide.LEFT)!!)
     }
 
     /** Use a test-only tool whose component changes without any durability cost. */

@@ -14,6 +14,7 @@ import dan200.computercraft.api.turtle.TurtleUseOptions;
 import dan200.computercraft.core.metrics.Metrics;
 import dan200.computercraft.core.metrics.MetricsObserver;
 import dan200.computercraft.shared.turtle.core.*;
+import net.minecraft.world.item.CrossbowItem;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Map;
@@ -57,12 +58,17 @@ import java.util.Optional;
  * Use [`turtle.use`] to use an equipped tool or an item from the turtle's inventory on a block or entity.
  * <p>
  * Equip a bow and select a slot containing arrows to shoot with [`turtle.use`], [`turtle.useUp`] or
- * [`turtle.useDown`]. A bow cannot dig or make melee attacks. Only arrows in the selected slot are available.
+ * [`turtle.useDown`]. Only arrows in the selected slot are available.
  * Infinity still requires an arrow and saves ordinary arrows; tipped and spectral arrows are consumed.
- * Enchanted bows wear with use. Unenchanted bows keep their durability.
+ * Drawing and firing take one turtle action (8 ticks), faster than a player's 20-tick full draw.
  * <p>
- * Drawing and firing take one turtle action (8 ticks), faster than a player's 20-tick full draw. A successful
- * shot can still miss. Loot from a ranged kill drops at the target and must be collected separately.
+ * An equipped crossbow takes two actions. The first loads an arrow (including tipped or spectral arrows) or
+ * a firework rocket from the selected slot. The second fires the stored ammunition, even if you change slots.
+ * A loaded crossbow stays loaded when unequipped. Check `charged` in [`turtle.getEquippedLeft`] or
+ * [`turtle.getEquippedRight`] to see whether the next use will fire. Multishot and Piercing work as usual.
+ * <p>
+ * Bows and crossbows cannot dig or make melee attacks. They only lose durability when enchanted.
+ * A successful shot can still miss. Loot from a ranged kill drops at the target and must be collected separately.
  * <p>
  * Some peripherals (namely [speakers][`speaker`] and Ender and Wireless [modems][`modem`]) can also be equipped as
  * upgrades. These are then accessible by accessing the `"left"` or `"right"` peripheral.
@@ -232,6 +238,10 @@ public class TurtleAPI implements ILuaAPI {
      * <p>
      * A tool which cannot aim will skip the action if either aiming option is supplied. Inventory use does not
      * support aiming. For an equipped bow, select arrows before shooting. Success means an arrow was fired.
+     * <p>
+     * With an empty crossbow, one call loads an arrow or firework rocket from the selected slot. With a loaded
+     * crossbow, one call fires the stored ammunition. Aim with `elevation` on the firing call. Supplying `power`
+     * prevents the crossbow from loading or firing.
      *
      * @param args The side or options table.
      * @return The turtle command result.
@@ -244,6 +254,11 @@ public class TurtleAPI implements ILuaAPI {
      * turtle.select(3)
      * assert(turtle.use({ side = "right", power = 1, elevation = 15 }))
      * }</pre>
+     * @cc.usage Fire a crossbow on the left, loading it from the selected slot if needed.
+     * <pre>{@code
+     * if not turtle.getEquippedLeft().charged then assert(turtle.use("left")) end
+     * assert(turtle.use({ side = "left", elevation = 15 }))
+     * }</pre>
      */
     @LuaFunction(unsafe = true)
     public final MethodResult use(IArguments args) throws LuaException {
@@ -252,7 +267,7 @@ public class TurtleAPI implements ILuaAPI {
 
     /**
      * Use an equipped tool or the selected inventory item above the turtle. See {@link #use(IArguments)} for
-     * the side and power options. A bow shoots straight up, so you cannot supply an elevation.
+     * the side and bow power options. Bows and loaded crossbows shoot straight up. You cannot supply an elevation.
      *
      * @param args The side or options table.
      * @return The turtle command result.
@@ -268,7 +283,7 @@ public class TurtleAPI implements ILuaAPI {
 
     /**
      * Use an equipped tool or the selected inventory item below the turtle. See {@link #use(IArguments)} for
-     * the side and power options. A bow shoots straight down, so you cannot supply an elevation.
+     * the side and bow power options. Bows and loaded crossbows shoot straight down. You cannot supply an elevation.
      *
      * @param args The side or options table.
      * @return The turtle command result.
@@ -803,6 +818,7 @@ public class TurtleAPI implements ILuaAPI {
      * Get the upgrade currently equipped on the left of the turtle.
      * <p>
      * This returns [information about the currently equipped item][`item_details`].
+     * For a crossbow, `charged` is `true` when loaded and `false` when empty.
      *
      * @return Information about the currently equipped item, or {@code nil} if no upgrade is equipped.
      * @cc.since 1.116.0
@@ -811,14 +827,14 @@ public class TurtleAPI implements ILuaAPI {
      */
     @LuaFunction(mainThread = true)
     public final @Nullable Map<?, ?> getEquippedLeft() {
-        var upgrade = turtle.getUpgrade(TurtleSide.LEFT);
-        return upgrade == null ? null : VanillaDetailRegistries.ITEM_STACK.getDetails(turtle.getLevel().registryAccess(), upgrade.getItem().create());
+        return getEquipped(TurtleSide.LEFT);
     }
 
     /**
      * Get the upgrade currently equipped on the right of the turtle.
      * <p>
      * This returns [information about the currently equipped item][`item_details`].
+     * For a crossbow, `charged` is `true` when loaded and `false` when empty.
      *
      * @return Information about the currently equipped item, or {@code nil} if no upgrade is equipped.
      * @cc.since 1.116.0
@@ -827,8 +843,17 @@ public class TurtleAPI implements ILuaAPI {
      */
     @LuaFunction(mainThread = true)
     public final @Nullable Map<?, ?> getEquippedRight() {
-        var upgrade = turtle.getUpgrade(TurtleSide.RIGHT);
-        return upgrade == null ? null : VanillaDetailRegistries.ITEM_STACK.getDetails(turtle.getLevel().registryAccess(), upgrade.getItem().create());
+        return getEquipped(TurtleSide.RIGHT);
+    }
+
+    private @Nullable Map<String, Object> getEquipped(TurtleSide side) {
+        var upgrade = turtle.getUpgrade(side);
+        if (upgrade == null) return null;
+
+        var stack = upgrade.getItem().create();
+        var details = VanillaDetailRegistries.ITEM_STACK.getDetails(turtle.getLevel().registryAccess(), stack);
+        if (stack.getItem() instanceof CrossbowItem) details.put("charged", CrossbowItem.isCharged(stack));
+        return details;
     }
 
     /**

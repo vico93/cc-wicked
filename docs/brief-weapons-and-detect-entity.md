@@ -258,3 +258,72 @@ still reports four existing findings in
 `CommandPermission.java` and `PermissionRegistry.java`; `:common:spotlessKotlinCheck`
 still reports `Computer_Test.kt`. These match the earlier chunk-loading
 report and the three files are untouched.
+
+## Slice 2 execution report — 2026-12-22
+
+Started on `26.4` with Slice 1 committed and a clean working tree. Scope:
+the crossbow upgrade, its equipped `charged` detail, docs, generated data
+and GameTests. Changes stay local, uncommitted and unpushed for review.
+
+### Changes and decisions
+
+Use the crossbow stack's vanilla `CHARGED_PROJECTILES` component as the
+source of truth. Loading uses the selected slot; firing uses the stored
+projectiles even if the selection changes. Explicit `power` is unsupported.
+
+- `TurtleUpgradeProvider.java` and `LanguageProvider.java`: registered
+  `minecraft:crossbow` with the item model, English adjective “Crossbow”,
+  `use` only, enchantments allowed and `when_enchanted` durability.
+- Datagen produced `data/minecraft/computercraft/turtle_upgrade/crossbow.json`
+  and `assets/minecraft/computercraft/turtle_upgrade/crossbow.json` for
+  the tool and model, `data/computercraft/{recipe,advancement/recipes/redstone}/turtle_normal/minecraft/crossbow.json`
+  for the recipe and unlock, and updated `assets/computercraft/lang/en_us.json`.
+- `TurtleTool.java`: reject explicit power before either action, let
+  automatic dispatch try the next tool, and populate the fake player's
+  offhand only for loading. Slice 1 handles item write-back and cleanup.
+- `TurtleCrossbow.java`: start use through the game mode, simulate the
+  fully charged tick using the stack's charge duration, then check the
+  component. Firing goes through vanilla item use with the firing call's
+  aim. The held-projectile predicate accepts arrows and rockets; no new
+  item or block tag is needed.
+- `TurtleAPI.java`: both equipped-item queries add a boolean `charged`
+  for crossbows. Updated the turtle module, use functions and equipped
+  item docs, including a Lua example.
+- `Turtle_Test.kt` and `turtle_test.crossbow_use.lua`: added immediate
+  projectile, component, durability, inventory and cleanup assertions,
+  plus a CraftOS test of power rejection, automatic fallback and firing
+  after a slot change.
+
+SOURCE-VERIFIED: in the local Minecraft 26.4.1 classes, `onUseTick`
+loads at full charge and `use` fires the stored projectiles and clears
+them. The external documentation index currently ends at 26.3.
+
+### Acceptance
+
+Ran in order, with Minecraft and loader versions unchanged:
+
+| Check | Result |
+| --- | --- |
+| `./gradlew :common:runData` | Passed separately. Four new JSON files and one translation update. The repeat wrote zero files on both loaders. |
+| `./gradlew assemble` | Passed for both loaders, including the Lua docs. Verified `TurtleCrossbow.class`, all four JSONs and the English adjective in both local jars. |
+| `./gradlew :core:test` | Passed (up to date). XML reports: 1,643 tests, 15 skipped, zero errors or failures. |
+| `./gradlew :fabric:runGametest` | All required tests passed. Of 140 tests, 139 succeeded and only the optional `loot_test.chest_contains_disk` failed. |
+| `./gradlew :forge:runGametest` | All required tests passed on NeoForge 26.4.1.3-beta. Of 140 tests, 138 succeeded. Optional failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed with an LF/CRLF warning for generated `en_us.json`. Separately checked all six new files for whitespace and parsed the new JSONs. |
+| Scoped REUSE | Passed. Copied all 2,511 paths from `git ls-files -z --cached --others --exclude-standard` into a temporary Git repository and ran `pipx run pre-commit run reuse --all-files` there. Ignored personal files were excluded; only the temporary copy was indexed. |
+
+Both GameTest XML reports mark `crossbow_load`, `crossbow_fire`,
+`crossbow_preloaded`, `crossbow_reequip`, `crossbow_multishot`,
+`crossbow_rockets` and `crossbow_use` successful. Coverage includes a
+preloaded Piercing II crossbow, an unenchanted crossbow with one point of
+durability left, and a named rocket fired with Quick Charge III. The
+optional `turtle_test.place_use_reach_limit` passed on both loaders.
+Projectile checks cover spawn and initial motion. Long-distance impacts
+and in-client model appearance were not tested.
+
+Extra checks: corrected the existing import order in `TurtleUpgradeProvider.java`
+and clarified the module docs, then repeated acceptance (including an explicit
+`--rerun` of the NeoForge tests). `:common:spotlessJavaCheck` and
+`:common:spotlessKotlinCheck` still fail on three untouched files:
+`RecipeProvider.java`, `PermissionRegistry.java` and `Computer_Test.kt`.
+Neither check reported a remaining violation in a Slice 2 file.

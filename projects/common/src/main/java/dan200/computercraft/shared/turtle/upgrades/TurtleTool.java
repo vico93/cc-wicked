@@ -40,6 +40,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -287,8 +288,15 @@ public class TurtleTool extends AbstractTurtleUpgrade {
 
     private static TurtleCommandResult use(ITurtleAccess turtle, TurtlePlayer turtlePlayer, Direction direction, TurtleUseOptions options) {
         var player = turtlePlayer.player();
-        if (player.getMainHandItem().getItem() instanceof BowItem bow) {
+        var stack = player.getMainHandItem();
+        if (stack.getItem() instanceof BowItem bow) {
             return withSelectedAmmo(turtle, player, () -> TurtleBow.shoot(player, bow, options));
+        }
+        if (stack.getItem() instanceof CrossbowItem crossbow) {
+            if (options.power().isPresent()) return TurtleCommandResult.failure("Crossbows do not support power");
+            return CrossbowItem.isCharged(stack)
+                ? TurtleCrossbow.shoot(player, options)
+                : withSelectedAmmo(turtle, player, () -> TurtleCrossbow.load(player, crossbow));
         }
         if (!options.isEmpty()) return TurtleCommandResult.failure("This tool does not support aiming");
         return TurtleUseCommand.use(turtle, turtlePlayer, direction);

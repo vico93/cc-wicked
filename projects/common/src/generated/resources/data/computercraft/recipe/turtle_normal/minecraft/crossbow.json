@@ -1,0 +1,13 @@
+{
+  "type": "computercraft:impostor_shaped",
+  "category": "redstone",
+  "group": "computercraft:turtle_normal",
+  "key": {"#": "minecraft:crossbow", "T": "computercraft:turtle_normal"},
+  "pattern": ["#T"],
+  "result": {
+    "components": {
+      "computercraft:right_turtle_upgrade": {"id": "minecraft:crossbow", "item": {"id": "minecraft:crossbow"}}
+    },
+    "id": "computercraft:turtle_normal"
+  }
+}
