@@ -479,3 +479,13 @@ Extra checks: `:common:compileTestModKotlin`, `:common:luaJavadoc` and
 `CommandPermission.java` and `PermissionRegistry.java`. The two common
 Spotless checks report existing issues in `RecipeProvider.java`,
 `PermissionRegistry.java` and `Computer_Test.kt`. None of these files changed.
+
+## Slice 5 execution report — deferred by owner decision 2026-12-23; 1.131.0 ships slices 1-4, trident throwing resumes later (candidate split: 5a non-Loyalty throw, 5b Loyalty return)
+
+Started on `26.4` with Slices 1–4 committed and a clean working tree. Scope:
+trident throwing, item ownership and Loyalty recovery, behavior documentation,
+and the required GameTests. Changes remain uncommitted and unpushed.
+
+### Changes and decisions
+
+Implementation and acceptance results will be recorded here as the slice proceeds.
