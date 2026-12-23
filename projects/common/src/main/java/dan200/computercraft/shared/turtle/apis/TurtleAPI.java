@@ -14,6 +14,9 @@ import dan200.computercraft.api.turtle.TurtleUseOptions;
 import dan200.computercraft.core.metrics.Metrics;
 import dan200.computercraft.core.metrics.MetricsObserver;
 import dan200.computercraft.shared.turtle.core.*;
+import dan200.computercraft.shared.util.WorldUtil;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CrossbowItem;
 import org.jspecify.annotations.Nullable;
 
@@ -48,6 +51,14 @@ import java.util.Optional;
  * > Unexpected failures can often lead to strange behaviour. It's often a good idea to check the return values of these
  * > functions, or wrap them in [`assert`] (for instance, use `assert(turtle.forward())` rather than `turtle.forward()`),
  * > so the program doesn't misbehave.
+ * <p>
+ * ## Detecting entities
+ * Use [`turtle.detectEntity`], [`turtle.detectEntityUp`] or [`turtle.detectEntityDown`] to find the nearest entity
+ * along the turtle's line of attack. No tool is required. The default range is 1.5 blocks, and you can look up to
+ * 16 blocks away. Looking further does not extend the reach of [`turtle.attack`].
+ * <p>
+ * Detection and attack are separate commands. An entity can move between them, so checking for players or pets
+ * before attacking cannot guarantee that they will be safe.
  * <p>
  * ## Turtle upgrades
  * Turtles have two upgrade slots, one on each side. Upgrades can be
@@ -537,6 +548,85 @@ public class TurtleAPI implements ILuaAPI {
     @LuaFunction
     public final MethodResult detectDown() {
         return trackCommand(new TurtleDetectCommand(InteractDirection.DOWN));
+    }
+
+    /**
+     * Find the nearest entity in front of the turtle along the same line as {@link #attack}.
+     * Only live entities which can be targeted are detected. Dropped items and fluids are ignored.
+     * The search stops at block collision shapes and unloaded chunks.
+     * <p>
+     * Returns just `false` if nothing is found. Otherwise returns `true` and a table containing:
+     * <p>
+     * - `name`: the entity type, such as `"minecraft:wolf"`.
+     * - `distance`: the distance in blocks from just inside the turtle's face to the first point on the hitbox.
+     * - `isPlayer`: whether this entity is a player.
+     * - `tamed`: `true` for a tamed wolf, cat, parrot or other `TamableAnimal`, and `false` otherwise.
+     *
+     * @param args The optional range.
+     * @return Whether an entity was found and, if so, its details.
+     * @throws LuaException If the range is not a finite number greater than 0 and at most 16.
+     * @cc.tparam [opt] number range Maximum distance in blocks, greater than 0 and at most 16. Defaults to 1.5.
+     * @cc.treturn boolean Whether an entity was found.
+     * @cc.treturn table|nil The entity's details, if found.
+     * @cc.usage Look up to eight blocks ahead.
+     * <pre>{@code
+     * local found, entity = turtle.detectEntity(8)
+     * if found then print(entity.name, entity.distance) end
+     * }</pre>
+     */
+    @LuaFunction(mainThread = true)
+    public final Object[] detectEntity(IArguments args) throws LuaException {
+        return detectEntity(InteractDirection.FORWARD, args);
+    }
+
+    /**
+     * Find the nearest entity above the turtle. See {@link #detectEntity(IArguments)} for details.
+     *
+     * @param args The optional range.
+     * @return Whether an entity was found and, if so, its details.
+     * @throws LuaException If the range is not a finite number greater than 0 and at most 16.
+     * @cc.tparam [opt] number range Maximum distance in blocks, greater than 0 and at most 16. Defaults to 1.5.
+     * @cc.treturn boolean Whether an entity was found.
+     * @cc.treturn table|nil The entity's details, if found.
+     */
+    @LuaFunction(mainThread = true)
+    public final Object[] detectEntityUp(IArguments args) throws LuaException {
+        return detectEntity(InteractDirection.UP, args);
+    }
+
+    /**
+     * Find the nearest entity below the turtle. See {@link #detectEntity(IArguments)} for details.
+     *
+     * @param args The optional range.
+     * @return Whether an entity was found and, if so, its details.
+     * @throws LuaException If the range is not a finite number greater than 0 and at most 16.
+     * @cc.tparam [opt] number range Maximum distance in blocks, greater than 0 and at most 16. Defaults to 1.5.
+     * @cc.treturn boolean Whether an entity was found.
+     * @cc.treturn table|nil The entity's details, if found.
+     */
+    @LuaFunction(mainThread = true)
+    public final Object[] detectEntityDown(IArguments args) throws LuaException {
+        return detectEntity(InteractDirection.DOWN, args);
+    }
+
+    private Object[] detectEntity(InteractDirection direction, IArguments args) throws LuaException {
+        // Functions convert to null, and tables can override their type name. Only nil selects the default.
+        var range = args.getType(0).equals("nil") && args.get(0) == null ? 1.5 : args.getFiniteDouble(0);
+        if (range <= 0 || range > 16) throw new LuaException("Range must be greater than 0 and at most 16");
+
+        metrics.observe(Metrics.TURTLE_OPS);
+        var level = turtle.getLevel();
+        var player = TurtlePlayer.getWithPosition(turtle, turtle.getPosition(), direction.toWorldDir(turtle)).player();
+        var from = player.position();
+        var hit = WorldUtil.clipEntityInLoadedChunks(level, from, player.getViewVector(1.0f), range);
+        if (hit == null) return new Object[]{ false };
+
+        var entity = hit.getEntity();
+        var details = VanillaDetailRegistries.ENTITY.getBasicDetails(level.registryAccess(), entity);
+        details.put("distance", from.distanceTo(hit.getLocation()));
+        details.put("isPlayer", entity instanceof Player);
+        details.put("tamed", entity instanceof TamableAnimal animal && animal.isTame());
+        return new Object[]{ true, details };
     }
 
     /**

@@ -1,4 +1,5 @@
 // Copyright Daniel Ratcliffe, 2011-2022. Do not distribute without permission.
+// SPDX-FileCopyrightText: 2026 Vinícius Pontin
 //
 // SPDX-License-Identifier: LicenseRef-CCPL
 
@@ -8,6 +9,7 @@ import dan200.computercraft.core.util.Nullability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -18,7 +20,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -51,16 +57,77 @@ public final class WorldUtil {
     }
 
     public static HitResult clip(Level world, Vec3 from, Vec3 to, @Nullable Entity source) {
+        return clip(world, world, from, to, source);
+    }
+
+    /**
+     * Find the first visible entity without loading chunks. Block collision shapes and unloaded chunks stop the ray.
+     *
+     * @param world     The level to search on the server thread.
+     * @param from      The start of the ray.
+     * @param direction The unit direction of the ray.
+     * @param range     The maximum distance to the hit, in blocks (inclusive).
+     * @return The nearest entity hit, or {@code null} if there is none in range.
+     */
+    public static @Nullable EntityHitResult clipEntityInLoadedChunks(Level world, Vec3 from, Vec3 direction, double range) {
+        // AABB.clip excludes the endpoint. Trace just past it, then enforce the original range on the hit.
+        var to = from.add(direction.scale(range + 1.0e-6));
+        var hit = clip(world, new LoadedBlocks(world), from, to, null);
+        return hit instanceof EntityHitResult entityHit && from.distanceToSqr(hit.getLocation()) <= range * range
+            ? entityHit : null;
+    }
+
+    private static HitResult clip(Level world, BlockGetter blocks, Vec3 from, Vec3 to, @Nullable Entity source) {
         var context = source == null
             ? new ContextlessClipContext(world, from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE)
             : new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, source);
 
-        var blockHit = world.clip(context);
+        var blockHit = blocks.clip(context);
         var distance = blockHit.getType() == HitResult.Type.MISS
             ? from.distanceToSqr(to) : blockHit.getLocation().distanceToSqr(from);
         var entityHit = getEntityHitResult(world, from, to, new AABB(from, to).inflate(1), distance, source);
 
         return entityHit == null ? blockHit : entityHit;
+    }
+
+    /**
+     * Treat missing chunks as solid, including when a block's collision shape queries its neighbours.
+     *
+     * @param level The level whose loaded chunks are visible to the ray.
+     */
+    private record LoadedBlocks(Level level) implements BlockGetter {
+        private @Nullable LevelChunk getChunk(BlockPos pos) {
+            var x = SectionPos.blockToSectionCoord(pos.getX());
+            var z = SectionPos.blockToSectionCoord(pos.getZ());
+            return level.getChunkSource().getChunkNow(x, z);
+        }
+
+        @Override
+        public BlockState getBlockState(BlockPos pos) {
+            var chunk = getChunk(pos);
+            return chunk == null ? Blocks.BARRIER.defaultBlockState() : chunk.getBlockState(pos);
+        }
+
+        @Override
+        public FluidState getFluidState(BlockPos pos) {
+            return getBlockState(pos).getFluidState();
+        }
+
+        @Override
+        public @Nullable BlockEntity getBlockEntity(BlockPos pos) {
+            var chunk = getChunk(pos);
+            return chunk == null ? null : chunk.getBlockEntity(pos);
+        }
+
+        @Override
+        public int getHeight() {
+            return level.getHeight();
+        }
+
+        @Override
+        public int getMinY() {
+            return level.getMinY();
+        }
     }
 
     /**

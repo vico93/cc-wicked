@@ -407,3 +407,75 @@ Extra checks: `:common-api:checkstyleMain` and `:common-api:spotlessJavaCheck`
 passed. `:common:spotlessJavaCheck` and `:common:spotlessKotlinCheck` still
 report the same three untouched files as Slice 2 (`RecipeProvider.java`,
 `PermissionRegistry.java` and `Computer_Test.kt`). No changed file was flagged.
+
+## Slice 4 execution report — 2026-12-22 to 2026-12-23
+
+Started on `26.4` with Slices 1–3 committed and a clean working tree.
+Scope: `turtle.detectEntity`, `detectEntityUp` and `detectEntityDown`, Lua
+documentation and required GameTests. Detection and attack remain separate
+commands. Changes stay local, uncommitted and unpushed for review.
+
+### Changes and decisions
+
+- `TurtleAPI.java` runs all three read-only queries on the server thread.
+  The shared implementation validates the range, uses the same positioned
+  turtle player and view vector as `attack()`, and adds `distance`,
+  `isPlayer` and `tamed` to `VanillaDetailRegistries.ENTITY`'s basic `name`.
+  Returning the Lua values directly keeps a miss to exactly one `false`;
+  the existing turtle command queue sends an additional nil error slot on
+  failure. The module and function docs cover reach and friendly fire.
+- `WorldUtil.java` reuses `clip()` with a `BlockGetter` backed by
+  `getChunkNow`. Missing chunks act as solid barriers, including for
+  neighbour reads during collision checks. Existing callers keep the
+  original level view. Detection extends the ray slightly and checks the
+  actual hit against the requested range to include an exact endpoint.
+- ROM `help/turtle.txt` lists the three functions. The existing `REUSE.toml`
+  annotation covers this help file.
+- `Turtle_Test.kt` and `turtle_test.detect_entity.lua` exercise the public
+  Lua functions and their server-side hit and detail handling.
+
+SOURCE-VERIFIED: the local Minecraft 26.4.1 classes confirm
+`TamableAnimal.isTame()`, `ServerChunkCache.getChunkNow`, and vanilla
+block traversal's block and fluid lookups. The external documentation
+index currently ends at 26.3.
+
+### Acceptance
+
+Initial Java, Kotlin and Lua doc builds, `assemble` and `:core:test` passed.
+The first Fabric run passed eight of the nine detection tests. The isolated
+Nether fixture kept its neighbour unloaded, but the cow in the source chunk
+was not yet visible. Updated the fixture to wait for entity tracking in the
+source chunk and verify the server can see the cow before running detection.
+NeoForge then ran through the test timeout during asynchronous generation.
+The fixture now generates only the source chunk synchronously before waiting
+for entity tracking. Both the hit and miss check that the neighbouring chunk
+stays unloaded. A vertical ray above the Nether roof checks the 16-block
+endpoint. The temporary source ticket is removed during cleanup.
+
+Repeated acceptance in order with Minecraft and loader versions unchanged:
+
+| Check | Final result |
+| --- | --- |
+| `./gradlew :common:runData` | Not applicable. No registrations, models, tags or translations changed. |
+| `./gradlew assemble` | Passed for both loaders. Verified the three API names, loaded-chunk reader and ROM help in both jars, and all three optional `range` signatures in the generated HTML. |
+| `./gradlew :core:test --rerun` | Passed. XML reports: 1,643 tests, 15 skipped, zero errors or failures. |
+| `./gradlew :fabric:runGametest --rerun` | All required tests passed. Of 159 tests, 158 succeeded. Only the optional `loot_test.chest_contains_disk` failed. |
+| `./gradlew :forge:runGametest --rerun` | All required tests passed on NeoForge 26.4.1.3-beta. Of 159 tests, 157 succeeded. Optional failures: `loot_test.chest_contains_disk` and `inventory_test.brewing_stand_item_limit`. |
+| `git diff --check` | Passed. Also checked the new Lua file separately for trailing whitespace and a final newline. |
+| Scoped REUSE | Passed for all 2,545 paths from `git ls-files -z --cached --others --exclude-standard`. Ran `pipx run pre-commit run reuse --all-files` in a temporary Git repository containing those working files. Only the temporary copy was indexed. |
+
+Both GameTest XML reports mark all nine new tests successful. `detect_entity`
+runs in CraftOS and checks return counts, defaults, fractional ranges and Lua
+errors on all three functions, including NaN, infinities, incorrect types
+and out-of-bounds numbers. The other eight tests cover the nearest live
+target, an off-axis entity, a dead mob, stone, open and closed trapdoors,
+water, inclusive range boundaries, both vertical directions, a player,
+a wolf before and after taming, dropped items and an unloaded neighbour.
+The optional `turtle_test.place_use_reach_limit` passed on both loaders.
+
+Extra checks: `:common:compileTestModKotlin`, `:common:luaJavadoc` and
+`:common:lintLua` passed. After adding the missing `WorldUtil` Javadoc tags,
+`:common:checkstyleMain` reports only four existing findings in
+`CommandPermission.java` and `PermissionRegistry.java`. The two common
+Spotless checks report existing issues in `RecipeProvider.java`,
+`PermissionRegistry.java` and `Computer_Test.kt`. None of these files changed.

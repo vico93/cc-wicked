@@ -62,6 +62,8 @@ import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.resources.ResourceKey
+import net.minecraft.server.level.TicketType
+import net.minecraft.world.entity.EntitySpawnReason
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.decoration.ItemFrame
 import net.minecraft.world.entity.item.PrimedTnt
@@ -76,7 +78,9 @@ import net.minecraft.world.item.Items
 import net.minecraft.world.item.component.ChargedProjectiles
 import net.minecraft.world.item.component.ItemContainerContents
 import net.minecraft.world.item.enchantment.Enchantments
+import net.minecraft.world.level.ChunkPos
 import net.minecraft.world.level.GameType
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.BeehiveBlock
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.ComposterBlock
@@ -84,6 +88,7 @@ import net.minecraft.world.level.block.FenceBlock
 import net.minecraft.world.level.block.entity.SignBlockEntity
 import net.minecraft.world.level.block.entity.SignTextSlot
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.phys.Vec3
 import org.hamcrest.MatcherAssert.assertThat
 import org.hamcrest.Matchers.array
 import org.hamcrest.Matchers.instanceOf
@@ -878,6 +883,172 @@ class Turtle_Test {
             helper.assertUpgradeItem(shears, brain.getUpgrade(TurtleSide.LEFT)!!)
         }
         helper.assertContainerExactly(BlockPos(2, 2, 2), listOf(ItemStack(Items.OAK_LEAVES), ItemStack(Items.WOOL.white), ItemStack(Items.VINE)))
+    }
+
+    @GameTest(template = Structures.DEFAULT, timeoutTicks = Timeouts.COMPUTER_TIMEOUT)
+    fun Detect_entity(helper: GameTestHelper) = helper.sequence {
+        val pos = BlockPos(2, 1, 1)
+        val label = getComputerLabel()
+        thenExecute {
+            helper.spawnWithNoFreeWill(EntityTypes.COW, pos.south(3))
+            helper.setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
+            val block = helper.getBlockEntity(pos, TurtleBlockEntity::class.java)
+            block.direction = Direction.SOUTH
+            block.computerID = 0
+            block.label = label
+            block.createServerComputer().turnOn()
+        }
+        thenComputerOk()
+    }
+
+    private fun GameTestHelper.detectionTurtle(pos: BlockPos): TurtleAPI {
+        setBlock(pos, ModRegistry.Blocks.TURTLE_NORMAL.get())
+        val block = getBlockEntity(pos, TurtleBlockEntity::class.java)
+        block.direction = Direction.SOUTH
+        return TurtleAPI(MetricsObserver.discard(), block.access as TurtleAccessInternal)
+    }
+
+    private fun Array<out Any?>.assertDetected(name: String, distance: Double, isPlayer: Boolean = false, tamed: Boolean = false) {
+        assertEquals(2, size, "Expected true and entity details for $name")
+        assertEquals(true, this[0])
+        val details = this[1] as Map<*, *>
+        assertEquals(setOf("name", "distance", "isPlayer", "tamed"), details.keys)
+        assertEquals("minecraft:$name", details["name"])
+        assertEquals(distance, details["distance"] as Double, 1e-6)
+        assertEquals(isPlayer, details["isPlayer"])
+        assertEquals(tamed, details["tamed"])
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_nearest(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 1)
+        val api = helper.detectionTurtle(pos)
+        helper.spawnWithNoFreeWill(EntityTypes.COW, pos.south(3))
+        helper.spawnWithNoFreeWill(EntityTypes.SHEEP, pos.south().east()) // Inside the search box but off the ray.
+        val pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, pos.south())
+        api.detectEntity(ObjectArguments(4)).assertDetected("pig", 0.07)
+        pig.health = 0f
+        api.detectEntity(ObjectArguments(4)).assertDetected("cow", 2.07)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_obstruction(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 1)
+        val api = helper.detectionTurtle(pos)
+        helper.spawnWithNoFreeWill(EntityTypes.COW, pos.south(2))
+        helper.setBlock(pos.south(), Blocks.STONE)
+        api.detectEntity(ObjectArguments()).assertArrayEquals(false)
+        helper.setBlock(pos.south(), Blocks.OAK_TRAPDOOR) // A closed bottom trapdoor lies below the ray.
+        api.detectEntity(ObjectArguments()).assertDetected("cow", 1.07)
+        helper.setBlock(pos.south(), Blocks.OAK_TRAPDOOR.defaultBlockState().setValue(BlockStateProperties.OPEN, true))
+        api.detectEntity(ObjectArguments()).assertArrayEquals(false)
+        helper.setBlock(pos.south(), Blocks.WATER)
+        api.detectEntity(ObjectArguments()).assertDetected("cow", 1.07)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_range(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 1)
+        val api = helper.detectionTurtle(pos)
+        val cow = helper.spawnWithNoFreeWill(EntityTypes.COW, pos.south(2))
+        // Put the near face of the hitbox exactly 1.5 blocks from the attack origin.
+        val origin = helper.absolutePos(pos).z + 0.98
+        cow.setPos(cow.x, cow.y, origin + 1.5 + cow.bbWidth / 2 + cow.pickRadius)
+        api.detectEntity(ObjectArguments(Math.nextDown(1.5))).assertArrayEquals(false)
+        api.detectEntity(ObjectArguments()).assertDetected("cow", 1.5)
+        cow.setPos(cow.x, cow.y, cow.z + 0.0000005)
+        api.detectEntity(ObjectArguments()).assertArrayEquals(false)
+        api.detectEntity(ObjectArguments(1.51)).assertDetected("cow", 1.5000005)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_vertical(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 2)
+        val api = helper.detectionTurtle(pos)
+        helper.spawnWithNoFreeWill(EntityTypes.COW, pos.above())
+        helper.spawnWithNoFreeWill(EntityTypes.PIG, pos.below())
+        api.detectEntity(ObjectArguments()).assertArrayEquals(false)
+        api.detectEntityUp(ObjectArguments(0.01)).assertArrayEquals(false)
+        api.detectEntityUp(ObjectArguments()).assertDetected("cow", 0.02)
+        api.detectEntityDown(ObjectArguments(0.1)).assertArrayEquals(false)
+        api.detectEntityDown(ObjectArguments()).assertDetected("pig", 0.12)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_player(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 2)
+        val api = helper.detectionTurtle(pos)
+        val player = helper.makeMockPlayer(GameType.SURVIVAL)
+        player.setPos(Vec3.atBottomCenterOf(helper.absolutePos(pos.south())))
+        assertTrue(helper.level.addFreshEntity(player))
+        try {
+            api.detectEntity(ObjectArguments()).assertDetected("player", 0.22, isPlayer = true)
+        } finally {
+            player.discard()
+        }
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_wolf(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 2)
+        val api = helper.detectionTurtle(pos)
+        val wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, pos.south())
+        api.detectEntity(ObjectArguments()).assertDetected("wolf", 0.22)
+        wolf.tame(helper.makeMockPlayer(GameType.SURVIVAL))
+        api.detectEntity(ObjectArguments()).assertDetected("wolf", 0.22, tamed = true)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_ignores_items(helper: GameTestHelper) = helper.immediate {
+        val pos = BlockPos(2, 2, 1)
+        val api = helper.detectionTurtle(pos)
+        val item = helper.spawnItem(Items.APPLE, Vec3.atCenterOf(pos.south()).add(0.0, -0.125, 0.0))
+        assertTrue(item.boundingBox.contains(Vec3.atCenterOf(helper.absolutePos(pos.south()))))
+        api.detectEntity(ObjectArguments()).assertArrayEquals(false)
+        helper.spawnWithNoFreeWill(EntityTypes.COW, pos.south(2))
+        api.detectEntity(ObjectArguments()).assertDetected("cow", 1.07)
+    }
+
+    @GameTest(template = Structures.DEFAULT)
+    fun Detect_entity_unloaded_boundary(helper: GameTestHelper) = helper.sequence {
+        // Keep the test away from forced GameTest chunks, above the Nether ceiling.
+        val level = checkNotNull(helper.level.server.getLevel(Level.NETHER))
+        val chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO).offset(2_000_000, 0, 2_000_000))
+        val pos = BlockPos(chunk.minBlockX + 8, 160, chunk.minBlockZ + 8)
+        // Generate just the source chunk synchronously. The test server can run hundreds of ticks during generation.
+        thenExecute { level.getChunk(chunk.x, chunk.z) }
+        // A synchronous block lookup can finish before the server starts tracking entities in this chunk.
+        thenWaitUntil {
+            level.chunkSource.addTicketWithRadius(TicketType.PLAYER_SPAWN, chunk, 0)
+            if (!level.areEntitiesLoaded(chunk.pack())) abort("Waiting for the source chunk's entities")
+        }
+        thenExecute {
+            val cow = checkNotNull(EntityTypes.COW.create(level, EntitySpawnReason.COMMAND))
+            try {
+                level.setBlockAndUpdate(pos, ModRegistry.Blocks.TURTLE_NORMAL.get().defaultBlockState())
+                val block = level.getBlockEntity(pos) as TurtleBlockEntity
+                block.direction = Direction.SOUTH
+                val api = TurtleAPI(MetricsObserver.discard(), block.access as TurtleAccessInternal)
+                assertNull(level.chunkSource.getChunkNow(chunk.x, chunk.z + 1))
+                api.detectEntity(ObjectArguments(16)).assertArrayEquals(false)
+                assertNull(level.chunkSource.getChunkNow(chunk.x, chunk.z + 1))
+
+                cow.setPos(Vec3.atBottomCenterOf(pos.south(3)))
+                assertTrue(level.addFreshEntity(cow))
+                assertSame(cow, level.getEntity(cow.id))
+                api.detectEntity(ObjectArguments(16)).assertDetected("cow", 2.07)
+                assertNull(level.chunkSource.getChunkNow(chunk.x, chunk.z + 1))
+
+                // The air above the Nether roof gives us an unobstructed ray at the maximum range.
+                cow.setPos(Vec3.atCenterOf(pos).add(0.0, 0.48 + 16, 0.0))
+                api.detectEntityUp(ObjectArguments(15.99)).assertArrayEquals(false)
+                api.detectEntityUp(ObjectArguments(16)).assertDetected("cow", 16.0)
+            } finally {
+                cow.discard()
+                level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState())
+                level.chunkSource.removeTicketWithRadius(TicketType.PLAYER_SPAWN, chunk, 0)
+            }
+        }
     }
 
     /**
